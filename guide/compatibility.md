@@ -13,22 +13,57 @@ The project targets trusted Linux applications on Android hosts where the normal
 
 PRoot shares important host resources. Read-only mapping requests, network flags and other sandbox policies can have weaker or missing enforcement. The application should be as trustworthy as a regular local program. Use [private state and least privilege](../SECURITY.md).
 
-## What has been observed
+## Backend matrix
 
-The following summarizes development builds across several stages, not a complete retest of every combination. The phone tests used one ARM64 Android host, a separate virtual display, Termux:X11 and ordinary application credentials with no effective capabilities. The test harness switched UID from a privileged shell, so its SELinux domain can differ from a normal app start. Cross-device compatibility remains open.
+The **outer layer** runs the Linux desktop. The **inner layer** runs each Flatpak application. Choose the app backend with `--app-backend=proot` or `--app-backend=chroot`. PRoot is the default. Use `--prepared-chroot` only when starting the launcher inside a chroot that the host has already set up.
 
-| Area | Evidence | Remaining limit |
+We opened GNOME Calculator on an ARM64 Xiaomi 23127PN0CC running Android 17 with Debian 12 and Termux:X11 on a secondary display. Each run used an explicit backend. We checked the window, keyboard interaction, broker log and the mount namespace of the running process.
+
+| Desktop | App | Calculator | Mounts seen by the app |
+| --- | --- | --- | --- |
+| PRoot | PRoot | Opened | Shares the Android host mount namespace |
+| PRoot | Chroot | Opened | Private mount namespace for the app |
+| Chroot | PRoot | Opened | Shares the prepared desktop's private mount namespace |
+| Chroot | Chroot | Opened | Separate private mount namespaces for the desktop and app |
+
+Every app ran under the ordinary Termux UID with no effective capabilities and `NoNewPrivs=1`. The test harness switched UID from a privileged shell, so the SELinux domain can differ from a direct Termux launch. The prepared outer chroot used a private mount namespace. Hosts that cannot create one will have different isolation properties.
+
+Both inner chroot runs showed read-only `/app`, `/usr` and `/proc` mounts. The test mounts did not propagate back to Android. A read-only `/proc` can still show host processes. These results do not establish a full Flatpak sandbox.
+
+### Chroot setup checks
+
+- **Mount service** — Start the authorized `chroot-host` in the same mount namespace as the outer desktop, and run the desktop itself as the ordinary app UID. Pass the helper socket with `--chroot-socket=PATH`. A service outside the outer namespace could not reopen sources under the private `/work` tree. Keep the source identity checks enabled.
+- **DNS** — A loopback-only `/etc/resolv.conf` failed in the prepared guest because it had no local resolver. Providing a working resolver configuration as a read-only bind inside that namespace restored lookups with both app backends.
+- **Copied installations** — PRoot's absolute `.l2s` links may still point at the original object store. For the test copy, we rebuilt those links as hard links to objects inside the copy. Check the runtime's `metadata` target before treating a missing runtime error as a backend failure.
+
+## Desktop and portal regression
+
+The full desktop run used PRoot for both layers. The four launch checks used the pre-fix launcher. For v0.1.1 we retested the affected Secret portal with both inner backends under outer PRoot, then checked the packaged launcher with a real Flatpak client. The chroot desktop path does not use the new PRoot binding.
+
+| Area | Observed on the phone | Scope |
 | --- | --- | --- |
-| Desktop | On the phone, Openbox launched a Kate window and Flatseal showed GNOME Calculator and its icon. | Individual applications may still require a rule or a compatible runtime. |
-| Flatseal | On the phone, disabling network removed `network` from a fresh Calculator instance's `/.flatpak-info`. Re-enabling restored it. The test used private overrides. | This proved policy propagation, not network isolation. |
-| File access | Linux tests covered persistent copies, revocation, source replacement checks and cross-client rejection. | File snapshots cannot provide full FUSE semantics. |
-| Screen sharing | A client in the VS Code Flatpak environment received three 1280×800 PipeWire frames with the expected test colors on the phone. | Requires a working X11 capture helper and private PipeWire installation. |
-| InputCapture | A real libei client in the Calculator Flatpak received a synthetic pointer frame from a libeis test backend. Session ownership, release and backend loss were checked. | No physical input was captured. Openbox alone does not implement the production backend. |
-| [Graphics](GPU-BACKENDS.md) | VirGL completed two EGL pixel readbacks in the GIMP runtime on WSL. A stale socket triggered software fallback. | No GIMP UI test in this check. VirGL on an Android GPU and Vulkan forwarding remain unverified. |
-| [USB](USB-HOST.md) | A private Linux bus and mock bridge exercised filtering, consent, FD transfer, duplicate requests and disconnect. | One pre-authorized device and app. Real Android USB authorization and I/O remain unverified. |
-| [Realtime, Location and GameMode](HOST-PORTALS.md) | Tests used private services for thread checks, precision filters and cleanup. Stalling the bus left Settings available. | No real scheduling changes, performance measurements or location data. |
-| Missing services | On the phone the integrated launcher selected software rendering, kept basic portals and opened Flatseal with missing host endpoints. | Optional interfaces require the corresponding service. Explicit screen capture still needs its overlay. |
+| Applications | Calculator, Flatseal, Kate, VS Code and Chromium displayed windows. Kate opened the selected text file. | The tests covered startup and selected interactions. Chromium logged EGL errors and used software rendering. |
+| Desktop handlers | The chooser listed Kate and VS Code. The default survived a catalog refresh. URI forwarding preserved the query and fragment. | Keep the calling desktop session alive. With a short-lived `--exec gio open` invocation we did not see the window. |
+| Flatseal | The Calculator icon appeared. Disabling network removed `network` from a fresh instance's `/.flatpak-info`. Re-enabling restored it. | Private overrides were used. PRoot cannot guarantee network isolation. |
+| Secret | Two requests from the same Flatpak returned the same 32 bytes. The private file had mode `0600`. A separate test with two identities checked separation. | v0.1.1 maps `/dev/urandom` into the outer PRoot session so the portal can generate the first secret. |
+| Background and idle | A test app continued after its window closed and started again on desktop restart. Inhibit kept X11 awake until the last request ended. | These checks concern the Linux session. Android can still suspend the host. |
+| Media | A client in the VS Code Flatpak runtime received three 1280×800 frames via PipeWire 1.6.8. A single-window test covered occlusion and resizing. The paired bridge delivered microphone samples and three 640×480 camera frames. | Screen sharing requires the X11 capture helper and PipeWire overlay. The media bridge is optional. |
+| Clipboard | Text and PNG passed both ways. A screen-sharing session also exchanged text. Unrelated connections were denied and closing the session revoked access. | The peer was the Linux desktop clipboard. |
+| Documents and tools | Private bus tests covered document grants, revocation, conflicting edits, notifications, screenshots, color picking, dynamic launchers, shortcuts and print cancellation. | Copies cannot reproduce every FUSE behavior. No physical print job was submitted. |
+
+### Optional backends
+
+| Feature | Evidence | Still unverified |
+| --- | --- | --- |
+| InputCapture | On the phone, a libei client in the Calculator Flatpak received a synthetic pointer frame from a libeis test backend. Release and backend loss were checked. | Physical capture needs a desktop backend. Openbox alone does not supply one. |
+| [Graphics](GPU-BACKENDS.md) | The phone used software fallback. An earlier WSL check read back EGL pixels via VirGL inside the GIMP runtime. | The phone run did not validate hardware acceleration, Android VirGL or Vulkan forwarding. |
+| [USB](USB-HOST.md) | A mock bridge on a private bus exercised filtering, consent, FD transfer, duplicate requests and disconnect. | Android USB authorization and physical device I/O. |
+| [Realtime, Location and GameMode](HOST-PORTALS.md) | Mock services checked thread ownership, location precision and cleanup. With a stalled bus, Settings remained available. | Real scheduling changes, performance effects and physical location data. |
 
 ## 中文摘要
 
-手机验证使用一台 ARM64 设备和独立副屏，应用使用普通 UID。测试环境经特权 Shell 切换 UID，SELinux 域可能与宿主直接启动时不同。Flatseal 的权限配置可在下一次启动生效，PRoot 无法保证网络隔离。录屏验证了实际画面，InputCapture 使用真实协议传输合成指针事件。VirGL 在 WSL 的真实 Flatpak 运行时内验证，USB、定位、调度和 GameMode 主要使用模拟服务。欢迎补充不同宿主、GPU 和发行版的验证结果。
+同一台 ARM64 手机上，外层 Linux 桌面和内层应用分别选用 PRoot、Chroot，[四种组合](#backend-matrix)都打开了 GNOME 计算器。完整桌面回归集中在双 PRoot，另有 Flatseal、Kate、VS Code 和 Chromium 的真实窗口记录。v0.1.1 修复了外层 PRoot 缺少 `/dev/urandom` 导致的 Secret 门户首次生成密钥失败，两种内层后端均已复测。
+
+内层 Chroot 使用独立挂载命名空间，`/app`、`/usr` 和 `/proc` 为只读。宿主进程仍可能可见。外层 Chroot 需要把挂载服务放在同一挂载命名空间，并为 Linux 配置可用的 DNS。测试中 Flatpak 使用普通应用 UID，无有效特权。测试工具经特权 Shell 降权，SELinux 域可能与直接从 Termux 启动时不同。
+
+录屏、相机、麦克风和 Linux 双向剪贴板在手机上验证。InputCapture 使用合成事件，USB、定位、实时调度和 GameMode 使用模拟服务。本轮图形测试走软件渲染，其他设备和真实 GPU 加速仍需单独验证。

@@ -360,7 +360,7 @@ struct Desktop {
         if (!o.prepared) {
             args = {proot, "--link2symlink",       "-r", o.session,      "-w", root,
                     "-b",  w.string() + ":/work!", "-b", "/proc:/proc!", "-b", "/sys:/sys!",
-                    "-b",  "/dev/null:/dev/null!"};
+                    "-b",  "/dev/null:/dev/null!", "-b", "/dev/urandom:/dev/urandom!"};
             if (managed && kill_exit)
                 args.push_back("--kill-on-exit");
             for (auto &[guest, host] : bindings)

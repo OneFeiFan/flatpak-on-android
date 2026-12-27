@@ -38,14 +38,18 @@ make pack-runtime NATIVE_DIR=build/linux-arm64 HOST_DIR=build/host-arm64 \
 
 ## 现有 Android 会话
 
-请先按 [ARM64 构建说明](build.md#arm64-for-android) 生成 `android-code.tar.gz`，再把它复制到手机的 Download 目录。正式入口 `flatpak-compat-launch` 直接启动所需进程。菜单、音频管理和门户均不调用项目的 Python 或 Shell 实现。历史探针和旧启动器仅保留在开发目录。启动器不负责安装发行版、下载依赖或安装 Flatpak 应用。
+从 [v0.1.1 发布页](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1)下载 `android-code.tar.gz` 和 `SHA256SUMS`，在下载目录执行 `sha256sum -c SHA256SUMS --ignore-missing`，确认 `android-code.tar.gz` 校验通过。也可以按 [ARM64 构建说明](build.md#arm64-for-android)自行打包。把压缩包放在手机的 Download 目录。
 
-在 Termux 普通应用终端使用私有目录。先确认宿主支持 PulseAudio 再加 `--audio`，安装录屏扩展后再加 `--linux-screencast`。将下例的 `fpc-chain-demo` 改成已有会话的实际目录名，确保旧桌面已退出。这里的命令用于首次解包和手动启动。
+升级时先退出旧桌面，将整包解压到新的私有目录，沿用原来的 `--state` 路径。这样可以沿用已有的应用安装和权限配置，并保留原有密钥。v0.1.1 为外层 PRoot 映射了 `/dev/urandom`，解决了应用首次请求 Secret 时的 `Cannot access file descriptor` 错误。
+
+正式入口 `flatpak-compat-launch` 直接启动所需进程。菜单、音频管理和门户均不调用项目的 Python 或 Shell 实现。启动器不负责安装发行版、下载依赖或安装 Flatpak 应用。
+
+在 Termux 普通应用终端使用私有目录。先确认宿主支持 PulseAudio 再加 `--audio`，安装录屏扩展后再加 `--linux-screencast`。将下例的 `$HOME/fpc` 改成已有会话的状态目录，确保旧桌面已退出。这里的命令用于首次解包和手动启动。
 
 ```sh
 umask 077
-state="$PREFIX/tmp/fpc-chain-demo"
-install_dir="$HOME/.local/lib/fpc-native"
+state="$HOME/fpc"
+install_dir="$HOME/.local/lib/fpc-native-0.1.1"
 mkdir -p "$install_dir"
 tar -xzf /sdcard/Download/android-code.tar.gz -C "$install_dir"
 "$install_dir/flatpak-compat-launch" desktop --installed --state="$state" --software-rendering
@@ -54,6 +58,7 @@ tar -xzf /sdcard/Download/android-code.tar.gz -C "$install_dir"
 - 状态目录默认包含 `session/`、`installed/flatpak/`、应用配置、`desktop-config/` 和 `desktop-data/`。使用 `--session=/绝对路径` 可指定其他已准备好的 Linux 根目录。状态目录使用不含空格、冒号和感叹号的短路径，避免超过 Unix socket 长度限制。启动器使用 `desktop.lock` 和独立会话目录，日志在 `desktop-logs/`。
 - 真机验收使用独立的 `--state`，同时传入 `--session` 与 `--profiles-from`。后者只接入已有 Flatpak 安装目录，应用主目录、桌面配置、关联和授权保存在临时状态中。用于验证时不要在共享的安装目录执行安装、卸载或更改权限。普通运行无需 `--profiles-from`。
 - 运行中用同一组路径参数并在末尾添加 `--exec /usr/bin/gio mime text/plain` 可查看桌面文件关联。用 `--exec /usr/bin/openbox --exit` 或桌面菜单的退出项结束会话。
+- 内层使用 Chroot 时，授权的 `chroot-host` 需要看得到外层桌面的挂载源。先在外层桌面所在的挂载命名空间启动服务，再降权运行桌面。若 Chroot 内域名解析失败，检查 `/etc/resolv.conf` 是否只指向未运行的本地解析服务。详见[四种组合的验证记录](compatibility.md#backend-matrix)。
 - 外层为已配置的 Chroot 时，在内部用 `--prepared-chroot` 和应用 UID 运行，需要可用的 X11、DISPLAY 和属于该 UID、模式为 0700 的空临时目录 `/work`。用 `--app-backend=proot|chroot|auto` 选择内层后端，Chroot 还需配置 `--chroot-socket=路径`。
 - 可用 `--gpu-bundle=路径` 指定可选驱动包。未指定时查找安装目录上一级的 `android-gpu.tar.gz`。没有可用驱动时用软件渲染。
 - 媒体伴侣打开后由用户授权，在普通应用私有目录将配对码保存到权限 0600 的文件，通过 `--android-media=文件绝对路径` 传入。仅使用本机回环连接。需要宿主提供 Termux:X11 的 loader.apk、PRoot、dbus-daemon，音频还需 pulseaudio、pactl、paplay。录音客户端连接时才开启麦克风转发。启动器用 `pactl subscribe` 监听录音客户端的变化，定期核对录音源以补偿丢失的事件。门户通过进程内异步请求获取伴侣电源状态。

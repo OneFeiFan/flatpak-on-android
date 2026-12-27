@@ -21,6 +21,16 @@ When Bubblewrap cannot create the namespaces it needs, this experimental C/C++ c
 
 Install your apps and their matching Flatpak runtimes separately. The project ships no Linux image, app store, apps or GPU drivers. The native launcher requires no Python or shell scripts.
 
+## Start on ARM64
+
+The [v0.1.1 release](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) fixes the Secret portal in PRoot sessions. If an app reported `Cannot access file descriptor` when requesting its first secret, upgrade the launcher and restart the Linux desktop.
+
+1. Download `android-code.tar.gz` and `SHA256SUMS` from the release. Check the archive with `sha256sum -c SHA256SUMS --ignore-missing` in the download directory. Look for `android-code.tar.gz: OK`.
+2. Follow the [Termux setup guide](guide/android.md) to install the 13 ARM64 files in a new private directory. Keep your existing Linux guest and Flatpak installation.
+3. Start with PRoot for both the desktop and the app. If your host already provides a chroot, see the [four tested combinations](guide/compatibility.md#backend-matrix) before choosing the app backend.
+
+On one ARM64 phone we opened Calculator, Flatseal, Kate, VS Code and Chromium. Calculator opened in all four combinations. The broader desktop and portal tests used PRoot for both layers.
+
 ## Build on Linux
 
 On Ubuntu 22.04 with the [development packages](guide/build.md) installed, build and inspect a native bundle.

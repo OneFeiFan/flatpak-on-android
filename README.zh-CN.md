@@ -17,6 +17,16 @@
 
 应用和匹配的 Flatpak 运行时需另行安装。项目不包含 Linux 发行版镜像、应用商店、应用包或 GPU 驱动。正式启动链不依赖项目里的 Python 或 Shell 脚本。
 
+## 在 ARM64 手机上使用
+
+[v0.1.1](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) 修复了外层 PRoot 会话中 Secret 门户首次生成应用密钥失败的问题。如果应用申请密钥时提示 `Cannot access file descriptor`，请更新启动器并重启 Linux 桌面。
+
+1. 从发布页下载 `android-code.tar.gz` 和 `SHA256SUMS`，在下载目录执行 `sha256sum -c SHA256SUMS --ignore-missing`，确认输出包含 `android-code.tar.gz: OK`。
+2. 按[部署手册](guide/NATIVE-DESKTOP.md)把包内 13 个 ARM64 文件解压到新的私有目录，沿用已有的 Linux 环境和 Flatpak 安装目录。
+3. 初次使用建议内外层都选 PRoot。已有 Chroot 环境时，先看[四种组合的实测结果](guide/compatibility.md#backend-matrix)，再选择应用后端。
+
+在一台 ARM64 手机上，四种组合都能启动 GNOME 计算器。我们还在双 PRoot 环境中验证了桌面和门户功能，Flatseal、Kate、VS Code 和 Chromium 均能打开窗口。
+
 ## 在 Linux 上构建
 
 在 Ubuntu 22.04 安装[开发依赖](guide/build.md)后执行下列命令。

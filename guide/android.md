@@ -15,12 +15,14 @@ The [guest preparation helper](build.md#guest-preparation) is optional. A fresh 
 
 ## 2. Install the runtime and start the desktop
 
-Build [the ARM64 archive](build.md#arm64-for-android) and transfer it to Download. Replace the state path in both terminals with the directory you prepared. Exit any old session using it. Use a fresh directory for the runtime.
+Download `android-code.tar.gz` and `SHA256SUMS` from [v0.1.1](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) or [build the ARM64 archive](build.md#arm64-for-android). For a release download, run `sha256sum -c SHA256SUMS --ignore-missing` in the download directory and check that `android-code.tar.gz` reports `OK`. Put the archive in the phone's Download directory.
+
+Replace the state path in both terminals with the directory you prepared. Exit the old desktop first. When upgrading, unpack the complete bundle in a fresh directory and keep the same state path so your apps, overrides and existing secrets remain available.
 
 ```sh
 umask 077
 state="$HOME/fpc"
-bin="$HOME/.local/lib/fpc-native"
+bin="$HOME/.local/lib/fpc-native-0.1.1"
 mkdir -p "$bin"
 tar -xzf /sdcard/Download/android-code.tar.gz -C "$bin"
 "$bin/flatpak-compat-launch" desktop --installed --state="$state" --software-rendering
@@ -34,7 +36,7 @@ In a second Termux terminal, use the same state path. Use the same `--session` o
 
 ```sh
 state="$HOME/fpc"
-launch="$HOME/.local/lib/fpc-native/flatpak-compat-launch"
+launch="$HOME/.local/lib/fpc-native-0.1.1/flatpak-compat-launch"
 "$launch" --state="$state" --profile=installed --exec /usr/bin/flatpak list --user --app
 "$launch" --state="$state" --exec /usr/bin/gio mime text/plain
 ```
@@ -49,10 +51,12 @@ To stop this desktop cleanly, use Openbox's exit action or run the following in 
 
 | Symptom or goal | What to check |
 | --- | --- |
+| Chroot mount or DNS errors | Check [where the mount service runs and how DNS is provided](compatibility.md#chroot-setup-checks). |
 | Empty menu | Check the user app list above, its installed runtimes and the active exports. Refresh the menu. Inspect `$state/desktop-logs/catalog.log`. |
 | Session fails before readiness | Check the earliest service error under `$state/desktop-logs`. Verify the X11 loader, display, Linux executables and state path length. |
 | Manage overrides | Install Flatseal separately and add `--flatseal=installed`. For a separate PRoot profile source, use `--private-overrides` with its own state directory. |
 | Audio or screen sharing | Add `--audio` after configuring host PulseAudio. Enable `--linux-screencast` only with the PipeWire overlay. Add `--linux-remote-desktop` for remote input and clipboard. |
+| Secret fails with `Cannot access file descriptor` | In an outer PRoot session, upgrade to v0.1.1 and restart the desktop. The launcher maps `/dev/urandom` so the portal can generate a first secret. |
 | Prepared chroot | Use `--prepared-chroot` inside it, a local X display such as `:0` and an empty, app-owned `/work` with mode 0700. The inner backend defaults to PRoot. Explicit inner chroot needs an authorized service and `--chroot-socket=PATH`. |
 
 A secondary display is optional. The launcher does not create a phone virtual display for you. Never post raw device logs or media pairing files in public issues.
