@@ -122,7 +122,7 @@ footer a { color:inherit }
   h1 br { display:initial }
   .lede br { display:none }
   h1 { font-size:clamp(35px,10.1vw,54px); line-height:1.12; margin-top:14px }
-  :lang(zh-CN) h1 { font-size:clamp(32px,9.6vw,49px); line-height:1.28 }
+  :lang(zh-CN) h1 { font-size:clamp(27px,8.32vw,49px); line-height:1.28 }
   .meta { font-size:13px }
   .lede,:lang(zh-CN) .lede { font-size:16px; line-height:1.7; margin-top:16px; text-wrap:balance }
   .actions { gap:10px; margin-top:23px }

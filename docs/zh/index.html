@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Flatpak on Android | 在安卓上用 Termux:X11、PRoot 和 Chroot 运行 Linux 应用</title>
-  <meta name="description" content="用原生 C++ 兼容层在 Android 上运行可信的 Flatpak 桌面应用。了解 Termux:X11、PRoot、Chroot、Linux 桌面门户、Flatseal 权限管理与 GPU 渲染。">
+  <title>Flatpak on Android | 为 Android 上的 Linux 环境提供 Flatpak 支持</title>
+  <meta name="description" content="为 Android 上已有的 PRoot 或 Chroot Linux 环境提供 Flatpak 启动兼容层。了解如何在命名空间受限时启动可信应用，并接入 Linux 桌面门户。">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://onefeifan.github.io/flatpak-on-android/zh/">
   <link rel="alternate" hreflang="en" href="https://onefeifan.github.io/flatpak-on-android/">
@@ -12,14 +12,14 @@
   <link rel="alternate" hreflang="x-default" href="https://onefeifan.github.io/flatpak-on-android/">
   <link rel="sitemap" type="application/xml" href="https://onefeifan.github.io/flatpak-on-android/sitemap.xml">
   <link rel="icon" type="image/svg+xml" href="../icons/box.svg">
-  <link rel="stylesheet" href="../site.css?v=3">
+  <link rel="stylesheet" href="../site.css?v=4">
   <script src="../site.js" defer></script>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Flatpak on Android | 在安卓上用 Termux:X11、PRoot 和 Chroot 运行 Linux 应用">
-  <meta property="og:description" content="用原生 C++ 兼容层在 Android 上运行可信的 Flatpak 桌面应用。了解 Termux:X11、PRoot、Chroot、Linux 桌面门户、Flatseal 权限管理与 GPU 渲染。">
+  <meta property="og:title" content="Flatpak on Android | 为 Android 上的 Linux 环境提供 Flatpak 支持">
+  <meta property="og:description" content="为 Android 上已有的 PRoot 或 Chroot Linux 环境提供 Flatpak 启动兼容层。了解如何在命名空间受限时启动可信应用，并接入 Linux 桌面门户。">
   <meta property="og:url" content="https://onefeifan.github.io/flatpak-on-android/zh/">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"用原生 C++ 兼容层在 Android 上运行可信的 Flatpak 桌面应用。了解 Termux:X11、PRoot、Chroot、Linux 桌面门户、Flatseal 权限管理与 GPU 渲染。","url":"https://onefeifan.github.io/flatpak-on-android/zh/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"zh-CN"}
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"为 Android 上已有的 PRoot 或 Chroot Linux 环境提供 Flatpak 启动兼容层。了解如何在命名空间受限时启动可信应用，并接入 Linux 桌面门户。","url":"https://onefeifan.github.io/flatpak-on-android/zh/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"zh-CN"}
   </script>
 </head>
 <body>
@@ -41,8 +41,8 @@
 <main class="container">
   <section class="intro">
     <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CHANGELOG.md"><code>v0.1.0</code><span class="sep"></span>源码预览版</a>
-    <h1>在 Android 上运行 <br><span>Flatpak</span> 应用</h1>
-    <p class="lede">用 PRoot 或 Chroot 在 Termux:X11 桌面启动可信应用。<br>支持文件选择、桌面通知和图形加速。</p>
+    <h1>让 Android 上的 <br>Linux 环境支持 <span>Flatpak</span></h1>
+    <p class="lede">先用 PRoot 或 Chroot 搭建 Linux 桌面。<br>这套兼容层让 Flatpak 在命名空间受限时也能启动应用、使用桌面门户。</p>
     <div class="actions">
       <a class="button primary" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">部署指南<img class="icon" src="../icons/arrow-right.svg" alt="" width="18" height="18"></a>
       <a class="button" href="https://github.com/OneFeiFan/flatpak-on-android"><img class="icon" src="../icons/github.svg" alt="" width="18" height="18">查看源码</a>
