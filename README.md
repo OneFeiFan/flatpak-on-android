@@ -4,9 +4,11 @@
 
 [![Native build](https://github.com/OneFeiFan/flatpak-on-android/actions/workflows/native.yml/badge.svg)](https://github.com/OneFeiFan/flatpak-on-android/actions/workflows/native.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-28745A)](LICENSE)
 
-Run **trusted Flatpak apps on an Android Linux desktop** with Termux:X11, PRoot or a prepared chroot. This experimental C/C++ runtime targets devices where the usual Bubblewrap namespace setup is unavailable. It keeps `flatpak run` in the launch path and integrates apps with a Linux desktop.
+**Add Flatpak support to an existing Linux desktop on Android.** Start with a Linux environment set up through PRoot or chroot, a working X11 display such as Termux:X11, and Flatpak installed inside Linux.
 
-在 Android 的 Linux 桌面上运行可信的 Flatpak 应用，支持 PRoot 和已准备好的 Chroot 环境。[中文入门](README.zh-CN.md)
+When Bubblewrap cannot create the namespaces it needs, this experimental C/C++ compatibility layer helps `flatpak run` launch trusted apps and connect them to Linux desktop portals.
+
+让 Android 上已有的 Linux 环境支持 Flatpak。[中文入门](README.zh-CN.md)
 
 **Security boundary** — Apps can share the host UID, processes, files and network. Treat them as local programs. Flatseal settings and portal prompts do not restore upstream sandbox isolation. Read [SECURITY.md](SECURITY.md) before deploying.
 
@@ -17,7 +19,7 @@ Run **trusted Flatpak apps on an Android Linux desktop** with Termux:X11, PRoot 
 - **Graphics** — Probe KGSL or an explicitly configured VirGL endpoint inside the app runtime. If neither works, use software rendering.
 - **Optional services** — USB, location, realtime scheduling and GameMode depend on host services and permissions. [See what was tested](guide/compatibility.md).
 
-The project expects an existing Flatpak installation and matching runtimes. It includes no app store, Linux image, apps or GPU drivers. The runtime has no project Python or shell launcher.
+Install your apps and their matching Flatpak runtimes separately. The project ships no Linux image, app store, apps or GPU drivers. The native launcher requires no Python or shell scripts.
 
 ## Build on Linux
 

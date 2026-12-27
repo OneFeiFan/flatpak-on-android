@@ -2,7 +2,9 @@
 
 [English](README.md) · [中文主页](https://onefeifan.github.io/flatpak-on-android/zh/) · [桌面部署](guide/NATIVE-DESKTOP.md) · [兼容性记录](guide/compatibility.md) · [参与开发](CONTRIBUTING.md)
 
-在 Android 设备上用 Termux:X11 和 PRoot 运行可信的 Linux Flatpak 桌面应用，也可接入已准备好的 Chroot 环境。部分 Android 内核或应用环境无法完成 Bubblewrap 默认的命名空间设置。这个项目保留 `flatpak run` 的应用、运行时和权限解析，用 C/C++ 实现启动兼容层与 Linux 桌面门户。
+**让 Android 上已有的 Linux 环境支持 Flatpak。** 请先用 PRoot 或 Chroot 搭建 Linux 桌面，配置 Termux:X11 等 X11 显示服务，并在 Linux 环境内安装 Flatpak。
+
+当 Bubblewrap 无法创建所需的命名空间时，这套 C/C++ 兼容层帮助 `flatpak run` 启动可信应用，并接入文件选择、桌面通知等 Linux 桌面门户。
 
 **只运行你信任的应用。** 应用可能与宿主共享 UID、进程、文件和网络。Flatseal 能修改权限配置，PRoot 无法强制执行其中的所有限制。请先看[安全边界](SECURITY.md)。
 
@@ -13,7 +15,7 @@
 - 在应用运行时内探测 KGSL 和 VirGL，无法使用时回退软件渲染。
 - 按宿主能力接入 USB、定位、实时调度和 GameMode。[验证记录](guide/compatibility.md)区分了手机实测、WSL 测试和模拟服务。
 
-项目面向已有 Linux 环境和 Flatpak 安装的开发者。发行版镜像、应用商店、应用包和 GPU 驱动需另行准备。正式启动链不依赖项目里的 Python 或 Shell 脚本。
+应用和匹配的 Flatpak 运行时需另行安装。项目不包含 Linux 发行版镜像、应用商店、应用包或 GPU 驱动。正式启动链不依赖项目里的 Python 或 Shell 脚本。
 
 ## 在 Linux 上构建
 
