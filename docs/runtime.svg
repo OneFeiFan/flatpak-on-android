@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" fill="none">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.4" fill="#a8bdb2"/></pattern>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5edda"/><stop offset="1" stop-color="#f6f5cf"/></linearGradient>
+  </defs>
+  <rect width="480" height="380" rx="20" fill="url(#dots)"/>
+  <g stroke="#153d38" stroke-width="2.8" stroke-linejoin="round">
+    <rect x="231" y="22" width="175" height="338" rx="29" fill="#153d38"/>
+    <rect x="224" y="16" width="175" height="338" rx="29" fill="#fffcf2"/>
+    <rect x="234" y="26" width="155" height="318" rx="20" fill="#92dcb3"/>
+    <path d="M282 26h60l-6 9h-48z" fill="#153d38"/>
+    <path d="M291 333h42" stroke-linecap="round"/>
+    <rect x="95" y="66" width="344" height="224" rx="13" fill="#153d38"/>
+    <rect x="87" y="57" width="344" height="224" rx="13" fill="#fffcf2"/>
+    <path d="M87 90h344"/>
+    <circle cx="105" cy="74" r="4" fill="#efa343"/><circle cx="121" cy="74" r="4" fill="#9de6c5"/>
+    <path d="M392 77h9m9-7 7 7m0-7-7 7" stroke-width="2"/>
+    <rect x="100" y="104" width="318" height="162" rx="4" fill="url(#sky)"/>
+    <circle cx="341" cy="155" r="28" fill="#f8b85e" stroke="none"/>
+    <path d="m101 214 110-97 94 78 45-22 67 49v42H101Z" fill="#80cbb0"/>
+    <path d="m273 255 69-39 33 12 42-22v59H273Z" fill="#227d69"/>
+    <rect x="41" y="161" width="222" height="149" rx="12" fill="#0e2825"/>
+    <rect x="33" y="153" width="222" height="149" rx="12" fill="#153d38"/>
+    <path d="M45 153h198q12 0 12 12v16H33v-16q0-12 12-12Z" fill="#f8bb67"/>
+    <path d="M48 166h13m156 3h8m8-7 7 7m0-7-7 7" stroke-linecap="round" stroke-width="2.1"/>
+    <path d="m55 262 9 7-9 7m17 0h16" stroke="#9de6c5" stroke-linecap="round"/>
+  </g>
+  <g font-family="monospace" font-weight="bold" font-size="15">
+    <text x="55" y="213" fill="#9de6c5">$ <tspan fill="#fffdf2">flatpak run</tspan></text>
+    <text x="55" y="242" fill="#9de6c5">desktop ready</text>
+    <text x="259" y="79" fill="#153d38" text-anchor="middle">Linux · X11</text>
+  </g>
+</svg>

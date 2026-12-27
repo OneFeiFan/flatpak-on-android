@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.inc linguist-language=C++
+*.hh linguist-language=C++
+*.svg text diff=html

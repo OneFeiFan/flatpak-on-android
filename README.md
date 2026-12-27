@@ -1,0 +1,52 @@
+# Flatpak on Android
+
+[简体中文](README.zh-CN.md) · [Project site](https://onefeifan.github.io/flatpak-on-android/) · [Android setup](guide/android.md) · [Compatibility](guide/compatibility.md) · [Contribute](CONTRIBUTING.md)
+
+[![Native build](https://github.com/OneFeiFan/flatpak-on-android/actions/workflows/native.yml/badge.svg)](https://github.com/OneFeiFan/flatpak-on-android/actions/workflows/native.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-28745A)](LICENSE)
+
+Run **trusted Flatpak apps on an Android Linux desktop** with Termux:X11, PRoot or a prepared chroot. This experimental C/C++ runtime targets devices where the usual Bubblewrap namespace setup is unavailable. It keeps `flatpak run` in the launch path and integrates apps with a Linux desktop.
+
+在 Android 的 Linux 桌面上运行可信的 Flatpak 应用，支持 PRoot 和已准备好的 Chroot 环境。[中文入门](README.zh-CN.md)
+
+**Security boundary** — Apps can share the host UID, processes, files and network. Treat them as local programs. Flatseal settings and portal prompts do not restore upstream sandbox isolation. Read [SECURITY.md](SECURITY.md) before deploying.
+
+## What works
+
+- **Desktop integration** — Launch from Openbox, choose a default app, open a file with another handler and manage per-app overrides with Flatseal.
+- **Desktop portals** — File selection, notifications, background requests, screen sharing and remote clipboard work with the corresponding Linux services. Document sharing uses copies where FUSE is unavailable.
+- **Graphics** — Probe KGSL or an explicitly configured VirGL endpoint inside the app runtime. If neither works, use software rendering.
+- **Optional services** — USB, location, realtime scheduling and GameMode depend on host services and permissions. [See what was tested](guide/compatibility.md).
+
+The project expects an existing Flatpak installation and matching runtimes. It includes no app store, Linux image, apps or GPU drivers. The runtime has no project Python or shell launcher.
+
+## Build on Linux
+
+On Ubuntu 22.04 with the [development packages](guide/build.md) installed, build and inspect a native bundle.
+
+```sh
+git clone https://github.com/OneFeiFan/flatpak-on-android.git
+cd flatpak-on-android
+make -j2 runtime-bundle
+build/native/flatpak-compat-launch --help
+bash tests/check-package.sh
+```
+
+This creates `build/flatpak-compat-runtime.tar.gz` with **13 ELF files for the build machine**. An x86-64 build runs on x86-64 Linux. For a phone, follow the [ARM64 build instructions](guide/build.md#arm64-for-android) and [Termux deployment guide](guide/android.md).
+
+## How an app starts
+
+```text
+Openbox menu → flatpak run --user → bwrap-shim → broker → PRoot or chroot → app
+                                                                           │
+Linux desktop services ← compatibility portals ← filtered D-Bus connection ──┘
+```
+
+The launcher starts a private desktop session. Flatpak still resolves the app, runtime and overrides. The broker translates supported launch requests. [Architecture and limits](guide/compatibility.md) describes where behavior differs.
+
+## Help test a device
+
+[Report a compatibility issue](https://github.com/OneFeiFan/flatpak-on-android/issues/new?template=compatibility.md) or [send a patch](CONTRIBUTING.md). Reports from other Android hosts, GPUs and Linux distributions are especially useful. Include the first error and remove personal data.
+
+## Credits and license
+
+Built around [Flatpak](https://flatpak.org/), [PRoot](https://proot-me.github.io/), [Termux:X11](https://github.com/termux/termux-x11) and the [XDG Desktop Portal APIs](https://flatpak.github.io/xdg-desktop-portal/). Independent community project. Original sources are available under the [MIT license](LICENSE). [Third-party components](THIRD_PARTY.md) retain their own licenses.

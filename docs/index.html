@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flatpak on Android | Linux desktop apps with Termux, PRoot and chroot</title>
+  <meta name="description" content="Build a C++ runtime for trusted Flatpak apps on Android. Learn how Termux:X11, PRoot, Linux desktop portals and optional VirGL graphics fit together.">
+  <meta name="theme-color" content="#153d38">
+  <link rel="canonical" href="https://onefeifan.github.io/flatpak-on-android/">
+  <link rel="alternate" hreflang="en" href="https://onefeifan.github.io/flatpak-on-android/">
+  <link rel="alternate" hreflang="zh-CN" href="https://onefeifan.github.io/flatpak-on-android/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://onefeifan.github.io/flatpak-on-android/">
+  <link rel="sitemap" type="application/xml" href="https://onefeifan.github.io/flatpak-on-android/sitemap.xml">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Flatpak on Android | Linux desktop apps with Termux, PRoot and chroot">
+  <meta property="og:description" content="Build a C++ runtime for trusted Flatpak apps on Android. Learn how Termux:X11, PRoot, Linux desktop portals and optional VirGL graphics fit together.">
+  <meta property="og:url" content="https://onefeifan.github.io/flatpak-on-android/">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"Build a C++ runtime for trusted Flatpak apps on Android. Learn how Termux:X11, PRoot, Linux desktop portals and optional VirGL graphics fit together.","url":"https://onefeifan.github.io/flatpak-on-android/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"en"}
+  </script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://onefeifan.github.io/flatpak-on-android/"><img src="./favicon.svg" width="34" height="34" alt="">Flatpak on Android</a>
+  <nav aria-label="Main navigation">
+    <a href="#build">Build</a>
+    <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">Compatibility</a>
+    <a href="./zh/" lang="zh-CN">简体中文</a>
+    <a href="https://github.com/OneFeiFan/flatpak-on-android">GitHub ↗</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="tag">Source preview · MIT</div>
+      <h1>Run Flatpak apps on Android.</h1>
+      <p>Bring trusted Linux applications to a Termux:X11 desktop. This <span style="white-space:nowrap">C++</span> runtime keeps the Flatpak launcher and connects it to PRoot or a prepared chroot when the usual namespace setup is unavailable.</p>
+      <div class="actions"><a class="button" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Set up Android →</a><a href="https://github.com/OneFeiFan/flatpak-on-android">Explore the source</a></div>
+    </div>
+    <img src="./runtime.svg" width="480" height="380" alt="Linux desktop window and terminal on an Android phone">
+  </section>
+  <p class="note"><strong>Use trusted apps only.</strong> Apps may share files, processes and the network with the host. Flatseal settings cannot provide full Flatpak sandbox isolation. <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/SECURITY.md">Security notes</a></p>
+  <section>
+    <h2>Inside the Linux desktop</h2>
+    <div class="cards">
+      <article><span class="step">01</span><h3>Start an application</h3><p>Flatpak resolves the app and its runtime. A Bubblewrap-compatible shim forwards supported requests to a broker that starts the app as the ordinary application UID.</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">How it works →</a></article>
+      <article><span class="step">02</span><h3>Open files and share a screen</h3><p>Choose default apps in Openbox. Linux desktop portals handle file selection, notifications and background requests. Screen sharing needs a PipeWire helper.</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Desktop setup →</a></article>
+      <article><span class="step">03</span><h3>Choose a renderer</h3><p>Check KGSL or a configured VirGL endpoint inside the app runtime. Software rendering remains available if the probe fails.</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/GPU-BACKENDS.md">Graphics guide →</a></article>
+    </div>
+  </section>
+  <section id="build" class="build">
+    <div>
+      <h2>Build on Linux</h2>
+      <p>Install the development dependencies first. This builds for your current architecture. A phone needs a matching ARM64 build, a Linux desktop and installed Flatpak apps.</p>
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/build.md">Dependencies and ARM64 builds →</a>
+    </div>
+    <pre><code><span>$ </span>git clone https://github.com/OneFeiFan/flatpak-on-android.git
+<span>$ </span>cd flatpak-on-android
+<span>$ </span>make -j2 check-package</code></pre>
+  </section>
+  <section class="join">
+    <h2>Does it work on your device?</h2>
+    <p>The Android evidence comes from one ARM64 phone. Reports from other phones, distributions and GPUs help identify which compatibility fixes can be shared. Remove personal details from logs.</p>
+    <div class="actions"><a href="https://github.com/OneFeiFan/flatpak-on-android/issues/new?template=compatibility.md">Report compatibility ↗</a><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CONTRIBUTING.md">Contribute a change ↗</a></div>
+  </section>
+</main>
+<footer><span>Independent project by OneFeiFan</span><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE">MIT license</a></footer>
+</body>
+</html>

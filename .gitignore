@@ -1,0 +1,26 @@
+# Local deployments, prototypes and test output
+/.local-history/
+/build/
+/out/
+/session/
+/state/
+/desktop-logs/
+__pycache__/
+*.py[cod]
+*.log
+*.o
+*.so
+*.tar*
+*.deb
+*.apk
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+/android-media
+/bwrap-shim
+*.swp
+.DS_Store
+Thumbs.db
