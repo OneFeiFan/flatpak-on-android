@@ -91,7 +91,9 @@ def main():
         require(page.counts.get("h1") == page.counts.get("title") == 1, page.path)
         meta = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])
         require(meta["url"] == LOCALES[lang], page.path)
-    for asset in WEB.glob("*.svg"):
+    for icon in ["check.svg", "x.svg"]:
+        require((WEB / "icons" / icon).is_file(), icon)
+    for asset in WEB.rglob("*.svg"):
         ET.parse(asset)
     print("Manual links, site resources, headings, metadata and sitemap checked")
 

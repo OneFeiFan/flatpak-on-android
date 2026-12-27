@@ -2,70 +2,109 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flatpak on Android | 在安卓上用 Termux、PRoot 和 Chroot 运行 Linux 桌面应用</title>
-  <meta name="description" content="在 Android 上用 Termux:X11 和 PRoot 运行可信的 Flatpak 应用。查看 ARM64 构建、Linux 桌面门户、Flatseal 权限、VirGL 加速与软件回退的接入说明。">
-  <meta name="theme-color" content="#153d38">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flatpak on Android | 在安卓上用 Termux:X11、PRoot 和 Chroot 运行 Linux 应用</title>
+  <meta name="description" content="用原生 C++ 兼容层在 Android 上运行可信的 Flatpak 桌面应用。了解 Termux:X11、PRoot、Chroot、Linux 桌面门户、Flatseal 权限管理与 GPU 渲染。">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://onefeifan.github.io/flatpak-on-android/zh/">
   <link rel="alternate" hreflang="en" href="https://onefeifan.github.io/flatpak-on-android/">
   <link rel="alternate" hreflang="zh-CN" href="https://onefeifan.github.io/flatpak-on-android/zh/">
   <link rel="alternate" hreflang="x-default" href="https://onefeifan.github.io/flatpak-on-android/">
   <link rel="sitemap" type="application/xml" href="https://onefeifan.github.io/flatpak-on-android/sitemap.xml">
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <link rel="stylesheet" href="../site.css">
+  <link rel="icon" type="image/svg+xml" href="../icons/box.svg">
+  <link rel="stylesheet" href="../site.css?v=2">
+  <script src="../site.js" defer></script>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Flatpak on Android | 在安卓上用 Termux、PRoot 和 Chroot 运行 Linux 桌面应用">
-  <meta property="og:description" content="在 Android 上用 Termux:X11 和 PRoot 运行可信的 Flatpak 应用。查看 ARM64 构建、Linux 桌面门户、Flatseal 权限、VirGL 加速与软件回退的接入说明。">
+  <meta property="og:title" content="Flatpak on Android | 在安卓上用 Termux:X11、PRoot 和 Chroot 运行 Linux 应用">
+  <meta property="og:description" content="用原生 C++ 兼容层在 Android 上运行可信的 Flatpak 桌面应用。了解 Termux:X11、PRoot、Chroot、Linux 桌面门户、Flatseal 权限管理与 GPU 渲染。">
   <meta property="og:url" content="https://onefeifan.github.io/flatpak-on-android/zh/">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"在 Android 上用 Termux:X11 和 PRoot 运行可信的 Flatpak 应用。查看 ARM64 构建、Linux 桌面门户、Flatseal 权限、VirGL 加速与软件回退的接入说明。","url":"https://onefeifan.github.io/flatpak-on-android/zh/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"zh-CN"}
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"用原生 C++ 兼容层在 Android 上运行可信的 Flatpak 桌面应用。了解 Termux:X11、PRoot、Chroot、Linux 桌面门户、Flatseal 权限管理与 GPU 渲染。","url":"https://onefeifan.github.io/flatpak-on-android/zh/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"zh-CN"}
   </script>
 </head>
 <body>
 <header>
-  <a class="brand" href="https://onefeifan.github.io/flatpak-on-android/zh/"><img src="../favicon.svg" width="34" height="34" alt="">Flatpak on Android</a>
-  <nav aria-label="主要导航">
-    <a href="#build">构建</a>
-    <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">兼容性</a>
-    <a href="../" lang="en">English</a>
-    <a href="https://github.com/OneFeiFan/flatpak-on-android">GitHub ↗</a>
-  </nav>
+  <div class="container bar">
+    <a class="brand" href="./"><img src="../icons/box.svg" width="28" height="28" alt="">Flatpak on Android</a>
+    <div class="utilities">
+      <a class="inline" href="../" lang="en"><img class="icon" src="../icons/globe.svg" alt="" width="18" height="18">English</a>
+      <a class="inline github" href="https://github.com/OneFeiFan/flatpak-on-android" aria-label="GitHub"><img class="icon" src="../icons/github.svg" alt="" width="18" height="18"><span>GitHub</span></a>
+    </div>
+    <button class="menu" hidden type="button" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><img class="icon" src="../icons/menu.svg" alt="" width="18" height="18"></button>
+    <nav id="nav" aria-label="主导航">
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">使用文档</a>
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">兼容性</a>
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CONTRIBUTING.md">参与开发</a>
+    </nav>
+  </div>
 </header>
-<main>
-  <section class="hero">
+<main class="container">
+  <section class="intro">
+    <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CHANGELOG.md"><code>v0.1.0</code><span class="sep"></span>源码预览版</a>
+    <h1>在 Android 上运行 <br><span>Flatpak</span> 应用</h1>
+    <p class="lede">用 PRoot 或 Chroot 在 Termux:X11 桌面启动可信应用。<br>支持文件选择、桌面通知和图形加速。</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">部署指南<img class="icon" src="../icons/arrow-right.svg" alt="" width="18" height="18"></a>
+      <a class="button" href="https://github.com/OneFeiFan/flatpak-on-android"><img class="icon" src="../icons/github.svg" alt="" width="18" height="18">查看源码</a>
+    </div>
+    <div class="examples" id="build">
+      <div class="shell">
+        <div class="example-header" hidden>
+          <div role="tablist" aria-label="命令示例" class="tabs">
+            <button type="button" role="tab" id="build-tab" aria-controls="build-panel">构建</button>
+            <button type="button" role="tab" id="start-tab" aria-controls="start-panel">启动</button>
+            <button type="button" role="tab" id="list-tab" aria-controls="list-panel">应用列表</button>
+          </div>
+          <button class="copy" type="button"><img class="icon" src="../icons/copy.svg" alt="" width="18" height="18"><span aria-live="polite">复制命令</span></button>
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" id="build-panel" aria-labelledby="build-tab">
+          <h2>构建</h2>
+          <pre><code><span><b>git</b> clone https://github.com/OneFeiFan/flatpak-on-android.git</span><span><b>cd</b> flatpak-on-android</span><span><b>make</b> -j2 check-package</span></code></pre>
+          <p>默认构建当前 Linux 主机版本。手机部署请看 <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/build.md">依赖与 ARM64 构建说明</a>。</p>
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" id="start-panel" aria-labelledby="start-tab">
+          <h2>启动</h2>
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native"</span><span><b>"$bin/flatpak-compat-launch"</b> desktop --installed --state="$state"</span></code></pre>
+          <p>在 Termux 中执行前，先<a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">准备 Linux 桌面并解压 ARM64 运行包</a>。</p>
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" id="list-panel" aria-labelledby="list-tab">
+          <h2>应用列表</h2>
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native"</span><span><b>"$bin/flatpak-compat-launch"</b> --state="$state" --profile=installed \
+  --exec /usr/bin/flatpak list --user --app</span></code></pre>
+          <p>在另一个 Termux 终端中查看<a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">当前桌面会话</a>已安装的应用。</p>
+        </div>
+      </div>
+    </div>
+    <p class="security"><img class="icon" src="../icons/shield.svg" alt="" width="18" height="18"><span>仅限可信应用。此环境无法提供完整的沙箱隔离。 <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/SECURITY.md">安全说明</a></span></p>
+  </section>
+  <section class="resources" aria-label="功能与原理">
+    <article>
+      <h2><img class="icon" src="../icons/terminal.svg" alt="" width="18" height="18">原生启动链</h2>
+      <p>Flatpak 负责解析应用和运行时，C++ 启动器通过 PRoot 或已授权的 Chroot 运行应用。</p>
+      <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">查看启动流程<img class="icon" src="../icons/arrow-right.svg" alt="" width="18" height="18"></a>
+    </article>
+    <article>
+      <h2><img class="icon" src="../icons/app-window.svg" alt="" width="18" height="18">Linux 桌面集成</h2>
+      <p>从桌面选择打开方式、设置默认应用，用 Flatseal 管理权限。文件选择和通知由 Linux 桌面门户处理。</p>
+      <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">阅读桌面手册<img class="icon" src="../icons/arrow-right.svg" alt="" width="18" height="18"></a>
+    </article>
+    <article>
+      <h2><img class="icon" src="../icons/cpu.svg" alt="" width="18" height="18">图形加速</h2>
+      <p>在应用运行时内检测 KGSL 或已配置的 VirGL 服务。没有可用的加速后端时，自动回退到软件渲染。</p>
+      <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/GPU-BACKENDS.md">配置图形后端<img class="icon" src="../icons/arrow-right.svg" alt="" width="18" height="18"></a>
+    </article>
+  </section>
+  <section class="community">
     <div>
-      <div class="tag">源码预览 · MIT</div>
-      <h1>在安卓上运行 Flatpak 桌面应用</h1>
-      <p>把可信的 Linux 应用带到 Termux:X11 桌面。当系统无法创建常规沙箱所需的命名空间时，这套 C++ 运行时让 Flatpak 通过 PRoot 或已准备好的 Chroot 启动应用。</p>
-      <div class="actions"><a class="button" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">查看安卓部署指南 →</a><a href="https://github.com/OneFeiFan/flatpak-on-android">浏览源代码</a></div>
+      <h2>分享你的设备兼容性结果</h2>
+      <p>目前的真机记录来自一台 ARM64 手机。欢迎分享其他设备上的应用、发行版和渲染结果，提交前请去掉日志中的个人信息。</p>
     </div>
-    <img src="../runtime.svg" width="480" height="380" alt="Android 手机上叠放的 Linux 窗口与终端">
-  </section>
-  <p class="note"><strong>仅运行可信应用。</strong> 应用可能与宿主共享文件、进程和网络。Flatseal 权限设置无法提供完整的 Flatpak 沙箱隔离。 <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/SECURITY.md">安全说明</a></p>
-  <section>
-    <h2>Linux 桌面怎样工作</h2>
-    <div class="cards">
-      <article><span class="step">01</span><h3>启动应用</h3><p>Flatpak 解析应用和运行时。兼容层把支持的 Bubblewrap 请求交给 Broker，后者以普通应用 UID 启动进程。</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">了解启动链 →</a></article>
-      <article><span class="step">02</span><h3>打开文件与共享屏幕</h3><p>在 Openbox 里选择默认应用，通过 Linux 桌面门户选文件、接收通知和申请后台运行。录屏需另行配置 PipeWire。</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">桌面接入 →</a></article>
-      <article><span class="step">03</span><h3>选择图形后端</h3><p>在应用自己的运行时内检测 KGSL 或已配置的 VirGL 服务。探测失败时，应用使用软件渲染启动。</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/GPU-BACKENDS.md">图形后端配置 →</a></article>
-    </div>
-  </section>
-  <section id="build" class="build">
-    <div>
-      <h2>从 Linux 开始构建</h2>
-      <p>先安装开发依赖。示例命令按构建机架构打包。在手机部署时，需准备匹配的 ARM64 版本、Linux 桌面和已安装的 Flatpak 应用。</p>
-      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/build.md">开发依赖与 ARM64 构建 →</a>
-    </div>
-    <pre><code><span>$ </span>git clone https://github.com/OneFeiFan/flatpak-on-android.git
-<span>$ </span>cd flatpak-on-android
-<span>$ </span>make -j2 check-package</code></pre>
-  </section>
-  <section class="join">
-    <h2>你的设备上运行得怎么样？</h2>
-    <p>已有安卓验证来自一台 ARM64 手机。来自其他机型、发行版和 GPU 的结果能帮助我们判断哪些修复适用于更多设备。提交前请去掉日志中的个人信息。</p>
-    <div class="actions"><a href="https://github.com/OneFeiFan/flatpak-on-android/issues/new?template=compatibility.md">提交兼容性报告 ↗</a><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CONTRIBUTING.md">参与开发 ↗</a></div>
+    <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/issues/new?template=compatibility.md">提交兼容性报告<img class="icon" src="../icons/arrow-up-right.svg" alt="" width="18" height="18"></a>
   </section>
 </main>
-<footer><span>独立社区项目 · OneFeiFan</span><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE">MIT 许可证</a></footer>
+<footer><div class="container">
+  <span>OneFeiFan / Flatpak on Android</span>
+  <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE">MIT 许可证</a>
+</div></footer>
 </body>
 </html>

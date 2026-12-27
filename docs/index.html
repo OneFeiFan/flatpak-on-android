@@ -2,70 +2,109 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flatpak on Android | Linux desktop apps with Termux, PRoot and chroot</title>
-  <meta name="description" content="Build a C++ runtime for trusted Flatpak apps on Android. Learn how Termux:X11, PRoot, Linux desktop portals and optional VirGL graphics fit together.">
-  <meta name="theme-color" content="#153d38">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flatpak on Android | Linux apps with Termux:X11, PRoot and chroot</title>
+  <meta name="description" content="Build a C++ compatibility runtime for trusted Flatpak apps on Android. Set up Termux:X11, Linux desktop portals, PRoot or chroot and optional GPU rendering.">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://onefeifan.github.io/flatpak-on-android/">
   <link rel="alternate" hreflang="en" href="https://onefeifan.github.io/flatpak-on-android/">
   <link rel="alternate" hreflang="zh-CN" href="https://onefeifan.github.io/flatpak-on-android/zh/">
   <link rel="alternate" hreflang="x-default" href="https://onefeifan.github.io/flatpak-on-android/">
   <link rel="sitemap" type="application/xml" href="https://onefeifan.github.io/flatpak-on-android/sitemap.xml">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./site.css">
+  <link rel="icon" type="image/svg+xml" href="./icons/box.svg">
+  <link rel="stylesheet" href="./site.css?v=2">
+  <script src="./site.js" defer></script>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Flatpak on Android | Linux desktop apps with Termux, PRoot and chroot">
-  <meta property="og:description" content="Build a C++ runtime for trusted Flatpak apps on Android. Learn how Termux:X11, PRoot, Linux desktop portals and optional VirGL graphics fit together.">
+  <meta property="og:title" content="Flatpak on Android | Linux apps with Termux:X11, PRoot and chroot">
+  <meta property="og:description" content="Build a C++ compatibility runtime for trusted Flatpak apps on Android. Set up Termux:X11, Linux desktop portals, PRoot or chroot and optional GPU rendering.">
   <meta property="og:url" content="https://onefeifan.github.io/flatpak-on-android/">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"Build a C++ runtime for trusted Flatpak apps on Android. Learn how Termux:X11, PRoot, Linux desktop portals and optional VirGL graphics fit together.","url":"https://onefeifan.github.io/flatpak-on-android/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"en"}
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Flatpak on Android","description":"Build a C++ compatibility runtime for trusted Flatpak apps on Android. Set up Termux:X11, Linux desktop portals, PRoot or chroot and optional GPU rendering.","url":"https://onefeifan.github.io/flatpak-on-android/","codeRepository":"https://github.com/OneFeiFan/flatpak-on-android","programmingLanguage":["C++","C"],"runtimePlatform":"Android Linux environment","license":"https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE","inLanguage":"en"}
   </script>
 </head>
 <body>
 <header>
-  <a class="brand" href="https://onefeifan.github.io/flatpak-on-android/"><img src="./favicon.svg" width="34" height="34" alt="">Flatpak on Android</a>
-  <nav aria-label="Main navigation">
-    <a href="#build">Build</a>
-    <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">Compatibility</a>
-    <a href="./zh/" lang="zh-CN">简体中文</a>
-    <a href="https://github.com/OneFeiFan/flatpak-on-android">GitHub ↗</a>
-  </nav>
+  <div class="container bar">
+    <a class="brand" href="./"><img src="./icons/box.svg" width="28" height="28" alt="">Flatpak on Android</a>
+    <div class="utilities">
+      <a class="inline" href="./zh/" lang="zh-CN"><img class="icon" src="./icons/globe.svg" alt="" width="18" height="18">简体中文</a>
+      <a class="inline github" href="https://github.com/OneFeiFan/flatpak-on-android" aria-label="GitHub"><img class="icon" src="./icons/github.svg" alt="" width="18" height="18"><span>GitHub</span></a>
+    </div>
+    <button class="menu" hidden type="button" aria-controls="nav" aria-expanded="false" aria-label="Navigation"><img class="icon" src="./icons/menu.svg" alt="" width="18" height="18"></button>
+    <nav id="nav" aria-label="Main navigation">
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Documentation</a>
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">Compatibility</a>
+      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CONTRIBUTING.md">Contribute</a>
+    </nav>
+  </div>
 </header>
-<main>
-  <section class="hero">
+<main class="container">
+  <section class="intro">
+    <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CHANGELOG.md"><code>v0.1.0</code><span class="sep"></span>Source preview</a>
+    <h1>Run <span>Flatpak</span> apps <br>on Android</h1>
+    <p class="lede">A native compatibility layer for Termux:X11. Run trusted Linux desktop apps through PRoot or chroot when the usual Flatpak sandbox is unavailable.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Get started<img class="icon" src="./icons/arrow-right.svg" alt="" width="18" height="18"></a>
+      <a class="button" href="https://github.com/OneFeiFan/flatpak-on-android"><img class="icon" src="./icons/github.svg" alt="" width="18" height="18">View source</a>
+    </div>
+    <div class="examples" id="build">
+      <div class="shell">
+        <div class="example-header" hidden>
+          <div role="tablist" aria-label="Command examples" class="tabs">
+            <button type="button" role="tab" id="build-tab" aria-controls="build-panel">Build</button>
+            <button type="button" role="tab" id="start-tab" aria-controls="start-panel">Launch</button>
+            <button type="button" role="tab" id="list-tab" aria-controls="list-panel">List apps</button>
+          </div>
+          <button class="copy" type="button"><img class="icon" src="./icons/copy.svg" alt="" width="18" height="18"><span aria-live="polite">Copy</span></button>
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" id="build-panel" aria-labelledby="build-tab">
+          <h2>Build</h2>
+          <pre><code><span><b>git</b> clone https://github.com/OneFeiFan/flatpak-on-android.git</span><span><b>cd</b> flatpak-on-android</span><span><b>make</b> -j2 check-package</span></code></pre>
+          <p>Builds for the current Linux machine. See <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/build.md">dependencies and ARM64 builds</a>.</p>
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" id="start-panel" aria-labelledby="start-tab">
+          <h2>Launch</h2>
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native"</span><span><b>"$bin/flatpak-compat-launch"</b> desktop --installed --state="$state"</span></code></pre>
+          <p>Run in Termux with a <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">prepared desktop and ARM64 runtime</a>.</p>
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" id="list-panel" aria-labelledby="list-tab">
+          <h2>List apps</h2>
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native"</span><span><b>"$bin/flatpak-compat-launch"</b> --state="$state" --profile=installed \
+  --exec /usr/bin/flatpak list --user --app</span></code></pre>
+          <p>In a second Termux terminal, list apps in the running <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">desktop session</a>.</p>
+        </div>
+      </div>
+    </div>
+    <p class="security"><img class="icon" src="./icons/shield.svg" alt="" width="18" height="18"><span>Use trusted apps only. This runtime cannot enforce full Flatpak isolation. <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/SECURITY.md">Security notes</a></span></p>
+  </section>
+  <section class="resources" aria-label="How it works">
+    <article>
+      <h2><img class="icon" src="./icons/terminal.svg" alt="" width="18" height="18">Launch with Flatpak</h2>
+      <p>Flatpak resolves the application and runtime. A C++ broker handles launch requests through PRoot or an authorized chroot.</p>
+      <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">How it works<img class="icon" src="./icons/arrow-right.svg" alt="" width="18" height="18"></a>
+    </article>
+    <article>
+      <h2><img class="icon" src="./icons/app-window.svg" alt="" width="18" height="18">Linux desktop integration</h2>
+      <p>Open files from the desktop, choose default apps and manage overrides in Flatseal. Portal features follow the available Linux services.</p>
+      <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Desktop guide<img class="icon" src="./icons/arrow-right.svg" alt="" width="18" height="18"></a>
+    </article>
+    <article>
+      <h2><img class="icon" src="./icons/cpu.svg" alt="" width="18" height="18">Graphics backends</h2>
+      <p>Probe KGSL or a configured VirGL service inside the app runtime. Fall back to software rendering when acceleration is unavailable.</p>
+      <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/GPU-BACKENDS.md">Graphics guide<img class="icon" src="./icons/arrow-right.svg" alt="" width="18" height="18"></a>
+    </article>
+  </section>
+  <section class="community">
     <div>
-      <div class="tag">Source preview · MIT</div>
-      <h1>Run Flatpak apps on Android.</h1>
-      <p>Bring trusted Linux applications to a Termux:X11 desktop. This <span style="white-space:nowrap">C++</span> runtime keeps the Flatpak launcher and connects it to PRoot or a prepared chroot when the usual namespace setup is unavailable.</p>
-      <div class="actions"><a class="button" href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Set up Android →</a><a href="https://github.com/OneFeiFan/flatpak-on-android">Explore the source</a></div>
+      <h2>Test a different device</h2>
+      <p>So far, device testing covers one ARM64 phone. Tell us which app, Linux distribution and graphics backend you tried. Remove personal details from logs.</p>
     </div>
-    <img src="./runtime.svg" width="480" height="380" alt="Linux desktop window and terminal on an Android phone">
-  </section>
-  <p class="note"><strong>Use trusted apps only.</strong> Apps may share files, processes and the network with the host. Flatseal settings cannot provide full Flatpak sandbox isolation. <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/SECURITY.md">Security notes</a></p>
-  <section>
-    <h2>Inside the Linux desktop</h2>
-    <div class="cards">
-      <article><span class="step">01</span><h3>Start an application</h3><p>Flatpak resolves the app and its runtime. A Bubblewrap-compatible shim forwards supported requests to a broker that starts the app as the ordinary application UID.</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/compatibility.md">How it works →</a></article>
-      <article><span class="step">02</span><h3>Open files and share a screen</h3><p>Choose default apps in Openbox. Linux desktop portals handle file selection, notifications and background requests. Screen sharing needs a PipeWire helper.</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">Desktop setup →</a></article>
-      <article><span class="step">03</span><h3>Choose a renderer</h3><p>Check KGSL or a configured VirGL endpoint inside the app runtime. Software rendering remains available if the probe fails.</p><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/GPU-BACKENDS.md">Graphics guide →</a></article>
-    </div>
-  </section>
-  <section id="build" class="build">
-    <div>
-      <h2>Build on Linux</h2>
-      <p>Install the development dependencies first. This builds for your current architecture. A phone needs a matching ARM64 build, a Linux desktop and installed Flatpak apps.</p>
-      <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/build.md">Dependencies and ARM64 builds →</a>
-    </div>
-    <pre><code><span>$ </span>git clone https://github.com/OneFeiFan/flatpak-on-android.git
-<span>$ </span>cd flatpak-on-android
-<span>$ </span>make -j2 check-package</code></pre>
-  </section>
-  <section class="join">
-    <h2>Does it work on your device?</h2>
-    <p>The Android evidence comes from one ARM64 phone. Reports from other phones, distributions and GPUs help identify which compatibility fixes can be shared. Remove personal details from logs.</p>
-    <div class="actions"><a href="https://github.com/OneFeiFan/flatpak-on-android/issues/new?template=compatibility.md">Report compatibility ↗</a><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/CONTRIBUTING.md">Contribute a change ↗</a></div>
+    <a class="inline" href="https://github.com/OneFeiFan/flatpak-on-android/issues/new?template=compatibility.md">Report compatibility<img class="icon" src="./icons/arrow-up-right.svg" alt="" width="18" height="18"></a>
   </section>
 </main>
-<footer><span>Independent project by OneFeiFan</span><a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE">MIT license</a></footer>
+<footer><div class="container">
+  <span>OneFeiFan / Flatpak on Android</span>
+  <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/LICENSE">MIT license</a>
+</div></footer>
 </body>
 </html>

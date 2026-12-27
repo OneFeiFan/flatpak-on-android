@@ -1,9 +1,10 @@
 # Third-party components
 
-The initial release contains project source, documentation and test fixtures. It does not bundle third-party executables, distribution packages, drivers, Android images, installed Flatpak apps or SDKs. The [MIT license](LICENSE) covers this project's original material. Project and product names identify the components used. This is an independent project.
+The initial release contains project source, documentation, website icons and test fixtures. It does not bundle third-party executables, distribution packages, drivers, Android images, installed Flatpak apps or SDKs. The [MIT license](LICENSE) covers this project's original material. Project and product names identify the components used. This is an independent project.
 
 | Component | Use |
 | --- | --- |
+| [Lucide](https://lucide.dev/) | Local line icons from lucide-static 0.468.0, recolored for the website. See the [ISC and MIT notices](docs/icons/LICENSE). |
 | [Flatpak](https://github.com/flatpak/flatpak), [Bubblewrap](https://github.com/containers/bubblewrap), [xdg-dbus-proxy](https://github.com/flatpak/xdg-dbus-proxy) | Application metadata, compatible launch arguments and bus filtering |
 | [PRoot](https://github.com/proot-me/proot), [Termux:X11](https://github.com/termux/termux-x11) | Path translation and the X11 display |
 | [XDG Desktop Portal](https://github.com/flatpak/xdg-desktop-portal), [GTK and GLib](https://www.gtk.org/), [D-Bus](https://www.freedesktop.org/wiki/Software/dbus/) | Portal protocols, UI and session services |
