@@ -12,6 +12,7 @@ README.zh-CN.md
 SECURITY.md
 THIRD_PARTY.md
 docs/.nojekyll
+docs/f5d88083b386737fe08ae795b446baba.txt
 docs/favicon.svg
 docs/index.html
 docs/runtime.svg

@@ -36,3 +36,9 @@ In a pull request, include the observed result, any untested paths and instructi
 ## 中文协作
 
 欢迎用中文提交 Issue 和 PR。优先附上应用 ID、版本、外层环境、内层后端、第一处报错与最短复现步骤。请删去序列号、IP、配对码和个人路径。涉及授权的改动请同时验证拒绝路径，涉及可选服务时说明服务不可用的行为。新增或移动文件后，请按上面的命令更新源码清单。
+
+## Publishing your own fork
+
+The small project site uses plain HTML in `docs/` and needs no build step. For a fork, change the GitHub and Pages URLs in both README files, the site, sitemap, issue links and `tests/check-docs.py` before enabling Pages. Check the canonical and language links against the deployed address.
+
+The hexadecimal text file in `docs/` is a public [IndexNow ownership proof](https://www.indexnow.org/documentation) scoped to the project site. Remove it from a fork or generate your own proof for your own site. Pull requests and the native build do not send indexing requests.
