@@ -76,8 +76,11 @@ pre b { color:#214eb0; font-weight:500 }
 .panel p a,.security a { text-decoration:underline; text-decoration-color:#b0bfdc }
 .security { justify-content:center; align-items:baseline; font-size:14px; gap:8px; color:var(--subtle); margin:21px auto 0 }
 .security .icon { transform:translateY(3px); opacity:.78 }
-.security a { color:inherit }
+.security a { color:inherit; white-space:nowrap }
 .resources { margin-top:78px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:54px 0 58px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:62px }
+.resources article { display:flex; align-items:start; flex-direction:column }
+.resources article a { margin-top:auto }
+.resources :lang(zh-CN) p { text-wrap:balance }
 .resources h2 { display:flex; align-items:center; gap:12px; font-size:20px; letter-spacing:-.025em }
 .resources h2 img { width:22px; height:22px }
 .resources p { margin:15px 0; font-size:15px; line-height:1.75 }
@@ -121,7 +124,7 @@ footer a { color:inherit }
   h1 { font-size:clamp(35px,10.1vw,54px); line-height:1.12; margin-top:14px }
   :lang(zh-CN) h1 { font-size:clamp(32px,9.6vw,49px); line-height:1.28 }
   .meta { font-size:13px }
-  .lede,:lang(zh-CN) .lede { font-size:16px; line-height:1.7; margin-top:16px; text-wrap:pretty }
+  .lede,:lang(zh-CN) .lede { font-size:16px; line-height:1.7; margin-top:16px; text-wrap:balance }
   .actions { gap:10px; margin-top:23px }
   .button { font-size:14px; padding:0 15px; min-height:44px }
   .examples { margin-top:36px }
@@ -133,7 +136,7 @@ footer a { color:inherit }
   .panel { padding:15px }
   pre { font-size:13px; line-height:1.9 }
   pre span { padding-left:18px }
-  .security { font-size:13px; text-align:left; margin-top:18px; line-height:1.7 }
+  .security { font-size:13px; text-align:left; margin-top:18px; line-height:1.7; text-wrap:balance }
   .resources h2 { font-size:19px }
   .utilities .icon { display:none }
   .bar { gap:0 10px }
