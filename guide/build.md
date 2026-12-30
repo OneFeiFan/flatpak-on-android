@@ -63,13 +63,33 @@ Transfer the resulting tree with symlinks intact. Keep executable files in the h
 
 ## Targeted checks
 
+`make native-runtime` builds all 13 runtime files in `build/native/`, including the guest media helper. A same-ABI desktop can use this directory directly. Mixed-ABI builds still need `pack-runtime` to select the correct host and guest files.
+
+For the checks in CI, add the following packages to the build dependencies above. Run as a regular user. The desktop checks use temporary profiles, private D-Bus sessions and Xvfb displays. Run the GUI targets sequentially.
+
+```sh
+sudo apt-get install -y flatpak dbus-x11 libglib2.0-bin xvfb xauth xdotool x11-utils dunst \
+    shared-mime-info xdg-desktop-portal xdg-desktop-portal-gtk desktop-file-utils fonts-dejavu-core
+make -j2 check-package
+make -j2 check-native-gpu check-native-policy check-native-launch
+make check-native-desktop check-native-session check-native-tools
+make check-native-runtime check-native-extra check-native-usb check-native-host-portals
+```
+
 | Target | Scope | Extra requirements |
 | --- | --- | --- |
 | `make check-package` | Same-architecture runtime and file layout | binutils, GNU tar |
+| `make check-native-launch` | Repeated D-Bus startup, abandoned work, install switch, missing dependencies | dbus-daemon, writable private temp directory |
+| `make check-native-desktop` | Menu, icons, default handler, opener and chooser | Xvfb, xauth, GIO, shared MIME data, xdotool for chooser |
+| `make check-native-session` | Notifications and autostart | Private display and bus, Dunst, xdg-permission-store |
+| `make check-native-tools` | Print, screenshot, color picker and shortcuts | Private display and bus, xdotool, xdg-desktop-portal-gtk |
+| `make check-native-runtime` | Flatpak service, launcher and portal fixtures | Private display and bus, gdbus |
 | `make check-native-policy` | User Flatpak overrides | Flatpak at `/usr/bin/flatpak` |
 | `make check-native-gpu` | Socket identity, mount plans and graphics overrides | No live GPU service |
 | `make check-native-host-portals` | Controlled host services, missing endpoints and stalled bus | Xvfb, xauth, xdotool, D-Bus and gdbus |
 | `make check-native-usb` | Mock FD transfer, approval, refusal and disconnect | Same tools plus xdg-permission-store |
-| `make check-native-extra` | Selected desktop portal requests | Private X11 and D-Bus test fixture |
+| `make check-native-extra` | Selected desktop portal requests | Private display and bus, xdotool |
+
+On Ubuntu the permission store is installed by `xdg-desktop-portal` under `/usr/libexec/`. The actual desktop additionally needs Openbox and xdg-dbus-proxy. Optional live graphics, PipeWire and hardware checks need their own backends and run separately.
 
 Run desktop tests from a disposable environment. For a source export use `make native-source`. It reads [the explicit manifest](../packaging/source-files.txt) and writes `build/flatpak-compat-native-source.tar.gz`.

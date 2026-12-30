@@ -23,7 +23,7 @@ flatpak permission-set usb usb org.example.Reader no
 在宿主的新会话中，先约定应用、已准备的 Linux 状态目录、二进制目录及私有套接字。以下是手工启动示例，假定当前独立 Bash 已从宿主获得批准的 FD 9，`SOCKET` 的父目录已建立且为当前 UID 专用的 0700 目录。外部输入必须换成真实值。示例不会为用户打开设备。不要在交互工作终端直接用 `exec` 替换当前进程。
 
 ```sh
-bin="$HOME/.local/lib/fpc-native-0.1.1"
+bin="$HOME/.local/lib/fpc/current"
 state="$PREFIX/tmp/fpc-chain-demo"
 SOCKET="$state/private-usb/bridge.sock"
 app=org.example.Reader

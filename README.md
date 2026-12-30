@@ -23,7 +23,7 @@ Install your apps and their matching Flatpak runtimes separately. The project sh
 
 ## Start on ARM64
 
-The [v0.1.1 release](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) fixes the Secret portal in PRoot sessions. If an app reported `Cannot access file descriptor` when requesting its first secret, upgrade the launcher and restart the Linux desktop.
+[v0.1.2](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2) adds a native installer and a `doctor` command. It also fixes prepared chroot restarts and keeps file handlers alive when `gio open` returns. [See the phone results](guide/compatibility.md#v012-checks), including KGSL acceleration on one Adreno device.
 
 1. Download `android-code.tar.gz` and `SHA256SUMS` from the release. Check the archive with `sha256sum -c SHA256SUMS --ignore-missing` in the download directory. Look for `android-code.tar.gz: OK`.
 2. Follow the [Termux setup guide](guide/android.md) to install the 13 ARM64 files in a new private directory. Keep your existing Linux guest and Flatpak installation.

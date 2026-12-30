@@ -1,6 +1,6 @@
 # Third-party components
 
-The source archive contains project code, documentation, website icons and test fixtures. The [v0.1.1 release](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) also provides a separate ARM64 build. Its downloads include `THIRD-PARTY-NOTICES.txt` and `glibc-arm64-source.tar.gz` for the build dependencies. The runtime contains no Linux image, drivers, installed Flatpak apps or SDKs. The [MIT license](LICENSE) covers this project's original material. Project and product names identify the components used. This is an independent project.
+The source archive contains project code, documentation, website icons and test fixtures. The [v0.1.2 release](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2) also provides a separate ARM64 build. Its downloads include `THIRD-PARTY-NOTICES.txt` and `glibc-arm64-source.tar.gz` for the build dependencies. The runtime contains no Linux image, drivers, installed Flatpak apps or SDKs. The [MIT license](LICENSE) covers this project's original material. Project and product names identify the components used. This is an independent project.
 
 | Component | Use |
 | --- | --- |

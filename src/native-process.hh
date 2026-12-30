@@ -66,7 +66,7 @@ struct Process {
     Process &operator=(const Process &) = delete;
     ~Process() { stop(); }
     void start(const Args &args, const Env &vars = {}, const Path &output = {}, const Path &error = {},
-               int stdout_fd = -1)
+               int stdout_fd = -1, bool exit_with_parent = true)
     {
         check(!args.empty() && pid < 0, "invalid child process");
         label = fs::path(args.front()).filename();
@@ -82,7 +82,15 @@ struct Process {
         signal(SIGPIPE, SIG_DFL);
         if (setsid() < 0)
             _exit(125);
-        prctl(PR_SET_PDEATHSIG, SIGTERM);
+        if (exit_with_parent)
+            prctl(PR_SET_PDEATHSIG, SIGTERM);
+        else {
+            int input = open("/dev/null", O_RDONLY);
+            if (input < 0 || dup2(input, STDIN_FILENO) < 0)
+                _exit(125);
+            if (input != STDIN_FILENO)
+                close(input);
+        }
         if (getppid() != parent)
             _exit(125);
         auto redirect = [](int fd, const Path &p) {

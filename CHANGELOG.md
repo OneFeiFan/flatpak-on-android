@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 — Desktop restarts, file opening and installation
+
+- Support local X11 screen suffixes, clean both D-Bus configurations and recover recognized, inactive prepared chroot sessions. Busy or unknown work directories are left intact.
+- Hand off direct PRoot file open requests so callers receive the opener status and the new application can finish starting.
+- Add native `install` and `doctor` commands. Same-ABI builds now include `flatpak-compat-media` in the build directory.
+- Expand CI to cover desktop and portal fixtures, restart and upgrade checks. Fix the USB dialog test sending key release to a closed window.
+- [Verify the KGSL path](guide/compatibility.md#v012-checks) in Chromium and VS Code on one Android phone. Drivers remain separate from the runtime.
+
 ## 0.1.1 — Secret portal fix for PRoot
 
 - Fixed the first Secret request failing with `Cannot access file descriptor` when the outer PRoot guest lacked `/dev/urandom`. Existing app secrets stay in the desktop state directory.

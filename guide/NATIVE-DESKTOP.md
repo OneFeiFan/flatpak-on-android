@@ -38,22 +38,32 @@ make pack-runtime NATIVE_DIR=build/linux-arm64 HOST_DIR=build/host-arm64 \
 
 ## 现有 Android 会话
 
-从 [v0.1.1 发布页](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1)下载 `android-code.tar.gz` 和 `SHA256SUMS`，在下载目录执行 `sha256sum -c SHA256SUMS --ignore-missing`，确认 `android-code.tar.gz` 校验通过。也可以按 [ARM64 构建说明](build.md#arm64-for-android)自行打包。把压缩包放在手机的 Download 目录。
+从 [v0.1.2 发布页](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2)下载 `android-code.tar.gz` 和 `SHA256SUMS`，在下载目录执行 `sha256sum -c SHA256SUMS --ignore-missing`，确认 `android-code.tar.gz` 校验通过。也可以按 [ARM64 构建说明](build.md#arm64-for-android)自行打包。把压缩包放在手机的 Download 目录。
 
-升级时先退出旧桌面，将整包解压到新的私有目录，沿用原来的 `--state` 路径。这样可以沿用已有的应用安装和权限配置，并保留原有密钥。v0.1.1 为外层 PRoot 映射了 `/dev/urandom`，解决了应用首次请求 Secret 时的 `Cannot access file descriptor` 错误。
+## 安装与升级
 
-正式入口 `flatpak-compat-launch` 直接启动所需进程。菜单、音频管理和门户均不调用项目的 Python 或 Shell 实现。启动器不负责安装发行版、下载依赖或安装 Flatpak 应用。
-
-在 Termux 普通应用终端使用私有目录。先确认宿主支持 PulseAudio 再加 `--audio`，安装录屏扩展后再加 `--linux-screencast`。将下例的 `$HOME/fpc` 改成已有会话的状态目录，确保旧桌面已退出。这里的命令用于首次解包和手动启动。
+退出旧桌面，在 Termux 中使用普通应用 UID 执行以下命令。将 `state` 换成原来的路径，保留已有的应用、权限配置和密钥。若 Linux 根目录另存，检查和启动时都要带上相同的 `--session` 参数。
 
 ```sh
 umask 077
 state="$HOME/fpc"
-install_dir="$HOME/.local/lib/fpc-native-0.1.1"
-mkdir -p "$install_dir"
-tar -xzf /sdcard/Download/android-code.tar.gz -C "$install_dir"
-"$install_dir/flatpak-compat-launch" desktop --installed --state="$state" --software-rendering
+prefix="$HOME/.local/lib/fpc"
+stage=$(mktemp -d "$HOME/fpc-install.XXXXXX")
+tar -xzf /sdcard/Download/android-code.tar.gz -C "$stage" &&
+    "$stage/flatpak-compat-launch" install --prefix="$prefix"
+launch="$prefix/current/flatpak-compat-launch"
+"$launch" doctor --state="$state"
 ```
+
+安装目录由当前用户持有，权限为 0700。安装器检查 13 个文件的执行权限和 ELF 标识，全部复制完成后才切换 `current` 链接。升级时用新包重复操作。旧版保留在输出的 `previous` 路径下。需要回退时，先退出桌面，再用该目录中的启动器指定原来的 `--state`。应用、配置和密钥放在状态目录中。
+
+检查时带上准备启用的选项，比如 `--audio`、`--linux-screencast`。看到 `error` 时先处理对应项。`optional` 表示可选能力缺失。`required_failures=0` 表示静态检查通过，动态库能否加载、后端能否连接和 GPU 能否工作要在启动时确认。
+
+```sh
+"$launch" desktop --installed --state="$state"
+```
+
+正式入口 `flatpak-compat-launch` 直接启动所需进程。菜单、音频管理和门户均不调用项目的 Python 或 Shell 实现。启动器不负责安装发行版、下载依赖或安装 Flatpak 应用。
 
 - 状态目录默认包含 `session/`、`installed/flatpak/`、应用配置、`desktop-config/` 和 `desktop-data/`。使用 `--session=/绝对路径` 可指定其他已准备好的 Linux 根目录。状态目录使用不含空格、冒号和感叹号的短路径，避免超过 Unix socket 长度限制。启动器使用 `desktop.lock` 和独立会话目录，日志在 `desktop-logs/`。
 - 真机验收使用独立的 `--state`，同时传入 `--session` 与 `--profiles-from`。后者只接入已有 Flatpak 安装目录，应用主目录、桌面配置、关联和授权保存在临时状态中。用于验证时不要在共享的安装目录执行安装、卸载或更改权限。普通运行无需 `--profiles-from`。
@@ -75,9 +85,25 @@ tar -xzf /sdcard/Download/android-code.tar.gz -C "$install_dir"
 | --linux-remote-clipboard | GTK X11 剪贴板。键鼠控制另外需要 libXtst.so.6 和 XTEST 扩展 |
 | --audio | 宿主 PulseAudio。麦克风、摄像头和 Android 电源状态还依赖另行配置的媒体伴侣 |
 
+### Chroot 重启排查
+
+外层 Chroot 支持本地 `DISPLAY=:0`、`:0.0` 和 `:1.2` 等写法。显示号决定套接字，例如 `:1.2` 使用 `/tmp/.X11-unix/X1`，应用仍收到屏幕号 2。
+
+首次启动请提供独立的空目录 `/work`，权限为 0700，持久状态放在其他路径。正常退出后目录应恢复为空。异常退出后用原状态路径重启，等待新进程输出 `desktop_installed_ready=1`。旧的 `desktop.active` 可能仍在，单凭这个文件无法判断服务是否就绪。
+
+| 提示 | 处理方式 |
+| --- | --- |
+| `/work is busy` 或桌面服务仍在运行 | 等待原会话退出，确认没有其他桌面使用同一个工作目录 |
+| `unrecognized /work content` | 先保留原目录，检查提示中的文件，另行提供空的工作目录 |
+| `missing local X11 socket` | 核对显示号，确认外层提供了对应的本地 X11 套接字 |
+
+启动器只自动清理带有匹配标记、目录结构已知且没有活动服务的会话。对 v0.1.1 遗留的 `system.conf` 和 `session.conf`，只有在目录中只剩此类文件且内容、属主和权限都符合预期时才清理。无需手动清空 `/work`。
+
 ## 菜单、默认应用和打开方式
 
 从 Openbox 右键菜单的 **Flatpak Applications** 启动应用或刷新目录。索引读取各安装目录的 active 导出，保留本地化名称、图标、启动参数和 MIME 关联。更新在新目录完成后再切换。默认应用由 GIO 保存在当前 Linux 桌面的 `$XDG_CONFIG_HOME/mimeapps.list`，刷新不会清空选择。
+
+在另一个宿主终端设置相同的 `launch` 和 `state` 变量后，运行 `"$launch" --state="$state" --exec /usr/bin/gio open /work/linux-files/sample.txt`。请先准备该文件，并保持桌面运行。外层 PRoot 会返回打开请求的退出码，调用方退出后应用仍可继续启动。失败时检查 `$state/desktop-logs/open.log`。这个处理适用于直接调用的 `gio open`、`xdg-open` 和 `flatpak-compat-desktop choose`。
 
 在本会话终端中可执行以下操作。先将示例路径换成共享目录中存在的文件。
 

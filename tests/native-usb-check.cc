@@ -189,8 +189,13 @@ void test(const fs::path &work)
         const char *key;
         g_variant_get(req.get(), "(&o)", &key);
         int status = 0;
-        string action =
-            "timeout 4 xdotool search --onlyvisible --sync --name '^Allow USB device access$' windowfocus key ";
+        // Use XTEST on the focused window. Passing the search stack to 'key'
+        // sends KeyRelease to a dialog that GTK already closed on KeyPress.
+        check(g_spawn_command_line_sync("timeout 6 xdotool search --onlyvisible --sync --name "
+                                        "'^Allow USB device access$' windowfocus --sync",
+                                        nullptr, nullptr, &status, nullptr) && status == 0,
+              "Cannot focus isolated USB dialog");
+        string action = "timeout 4 xdotool key ";
         action += accept ? "alt+a" : "Escape";
         check(g_spawn_command_line_sync(action.c_str(), nullptr, nullptr, &status, nullptr) && status == 0,
               "Cannot confirm isolated dialog");

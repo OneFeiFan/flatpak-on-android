@@ -40,7 +40,7 @@
 </header>
 <main class="container">
   <section class="intro">
-    <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1"><code>v0.1.1</code><span class="sep"></span>ARM64 preview</a>
+    <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2"><code>v0.1.2</code><span class="sep"></span>ARM64 release</a>
     <h1><span>Flatpak</span> for Linux <br>on Android</h1>
     <p class="lede">Start with a Linux desktop in PRoot or chroot. This layer helps Flatpak launch apps and use desktop portals when namespace creation is restricted.</p>
     <div class="actions">
@@ -64,12 +64,12 @@
         </div>
         <div class="panel" role="tabpanel" tabindex="0" id="start-panel" aria-labelledby="start-tab">
           <h2>Launch</h2>
-          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native-0.1.1"</span><span><b>"$bin/flatpak-compat-launch"</b> desktop --installed --state="$state"</span></code></pre>
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc/current"</span><span><b>"$bin/flatpak-compat-launch"</b> desktop --installed --state="$state"</span></code></pre>
           <p>Run in Termux with a <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">prepared desktop and ARM64 runtime</a>.</p>
         </div>
         <div class="panel" role="tabpanel" tabindex="0" id="list-panel" aria-labelledby="list-tab">
           <h2>List apps</h2>
-          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native-0.1.1"</span><span><b>"$bin/flatpak-compat-launch"</b> --state="$state" --profile=installed \
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc/current"</span><span><b>"$bin/flatpak-compat-launch"</b> --state="$state" --profile=installed \
   --exec /usr/bin/flatpak list --user --app</span></code></pre>
           <p>In a second Termux terminal, list apps in the running <a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/android.md">desktop session</a>.</p>
         </div>

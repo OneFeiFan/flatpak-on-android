@@ -88,7 +88,12 @@ wait_trace() {
     done
     cat "$TRACE"; return 1
 }
-gio open "$testfile"
+test "$(d handoff-open /usr/bin/gio open "$testfile")" = open-status=0
+if d handoff-open /usr/bin/gio open >"$tmp/status" 2>"$tmp/opener-error"; then
+    echo "Missing file argument unexpectedly accepted" >&2
+    exit 1
+fi
+grep -Eq '^open-status=[1-9][0-9]*$' "$tmp/status"
 wait_trace "$testfile"
 gio open 'fpctest://host/item?a=%25&x=1'
 wait_trace 'fpctest://host/item?a=%25&x=1'

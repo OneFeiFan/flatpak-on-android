@@ -23,6 +23,22 @@ flatpak-compat-launch desktop --installed --state="$state" \
 
 [Mesa](https://docs.mesa3d.org/envvars.html) 通过软件加载入口选择 [virpipe 客户端](https://github.com/termux/termux-packages/issues/24756)，因此应用内可以同时出现 `LIBGL_ALWAYS_SOFTWARE=1` 和 `GALLIUM_DRIVER=virpipe`。只看到通用名称 `virgl` 能证明远端路径工作，确认物理 GPU 还需查看宿主渲染服务的实际设备。启动时若应用报告丢失渲染服务器连接且异常退出，桌面可用软件配置重试一次。不会因普通应用报错反复重启。
 
+## 真机确认 KGSL
+
+v0.1.2 在一台 ARM64 小米 23127PN0CC 上使用外层和内层 PRoot、普通应用 UID、Termux:X11 副屏和额外提供的 Mesa 驱动包。Chromium 和 VS Code 的窗口均可见。两个 Runtime 的 X11/EGL 探针都读回正确像素并报告 `hardware_renderer=FD750`。两个应用各自的 GPU 进程都加载了本次桌面的 `libEGL_mesa` 和 `libgallium`，并持有 `/dev/kgsl-3d0` 文件描述符。进程仍可能输出 `MESA-LOADER: failed to retrieve device information`。单凭这条提示无法判断渲染路径。
+
+复现时，用 `--gpu-bundle=/绝对路径/android-gpu.tar.gz` 指定可信的可选驱动包。运行包不含驱动。项目的[打包工具](../tools/build-android-gpu.py)校验指定的 Mesa Noble ARM64 版本，另需 ARM64 依赖包和由[探针源码](../tests/android-gpu-probe.c)编译的可执行文件。该版本只用于已验证的配置。其他 GPU 可以使用已有的 VirGL 服务或自动回退。
+
+保留本次启动的应用标准错误日志。查找 `FlatpakGraphics app=… backend=kgsl hardware_renderer=…`，再根据进程树选出该应用的 `--type=gpu-process` 子进程。保持窗口打开，用启动桌面的普通 UID 在宿主上运行[检查脚本](../tests/check-kgsl-process.sh)。将示例中的路径和 PID 换成本次启动的实际值。`work` 取自 `desktop_installed_ready=1` 所在行。
+
+```sh
+work=/absolute/path/to/state/d.XXXXXX
+gpu_pid=12345
+sh tests/check-kgsl-process.sh org.chromium.Chromium ./chromium.log "$gpu_pid" "$work"
+```
+
+看到 `session_mesa=loaded kgsl_device=open` 表示所选进程同时使用了该会话的 Mesa 库和设备节点。脚本依赖同 UID 的进程信息可读，应用日志和 PID 的对应关系需要调用者确认。若宿主限制读取，保留“未确认”的结论即可。此检查不测帧率、视频硬解或 Vulkan。
+
 ## 已有验证和复现
 
 在 WSL 普通 UID 1000 上，使用 Xvfb、Ubuntu virgl-server 0.9.1 的 EGL 无头 GLES 模式、Flatpak 1.12.7、GIMP 的 GNOME 50 Runtime、原生 shim、Broker 和 PRoot。桌面选择器在 Runtime 内完成读回，选择 `backend=virgl`。后续用命令覆盖检查应用环境。将端点换成无服务监听的残留套接字后，选择器退回软件，应用命令执行成功，没有收到 virpipe 或 vtest 变量。没有启动 GIMP 图形编辑器。WSL 对 Xvfb 文件套接字缺失发出警告，实际连接与读回成功。另已编译 ARM64 探针。未在 Android 或真实内层 Chroot 验证 VirGL。

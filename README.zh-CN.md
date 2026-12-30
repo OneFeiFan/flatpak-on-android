@@ -19,7 +19,7 @@
 
 ## 在 ARM64 手机上使用
 
-[v0.1.1](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) 修复了外层 PRoot 会话中 Secret 门户首次生成应用密钥失败的问题。如果应用申请密钥时提示 `Cannot access file descriptor`，请更新启动器并重启 Linux 桌面。
+[v0.1.2](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2) 新增原生安装器和 `doctor` 启动前检查，修复了 Chroot 重启失败、`gio open` 返回后应用窗口未打开的问题。[本版真机记录](guide/compatibility.md#v012-checks)还包括一台 Adreno 设备上的 KGSL 加速验证。
 
 1. 从发布页下载 `android-code.tar.gz` 和 `SHA256SUMS`，在下载目录执行 `sha256sum -c SHA256SUMS --ignore-missing`，确认输出包含 `android-code.tar.gz: OK`。
 2. 按[部署手册](guide/NATIVE-DESKTOP.md)把包内 13 个 ARM64 文件解压到新的私有目录，沿用已有的 Linux 环境和 Flatpak 安装目录。

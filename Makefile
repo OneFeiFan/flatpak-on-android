@@ -10,7 +10,12 @@ DL_LIBS ?= -ldl
 WARNINGS = -Wall -Wextra -Werror
 
 .PHONY: native native-desktop native-host native-runtime runtime-bundle pack-runtime
-native-runtime: native native-host native-desktop $(NATIVE_DIR)/flatpak-compat-gpu-probe
+native-runtime: native native-host native-desktop $(NATIVE_DIR)/flatpak-compat-gpu-probe $(NATIVE_DIR)/flatpak-compat-media
+
+# The build tree is also a usable single-ABI runtime.
+$(NATIVE_DIR)/flatpak-compat-media: $(NATIVE_DIR)/flatpak-compat-host
+	install -m 755 "$<" "$@.tmp"
+	mv -f "$@.tmp" "$@"
 
 # The outer broker and host may use a different libc from the Linux desktop.
 # Use pack-runtime directly with two prebuilt trees for a mixed ABI deployment.
@@ -55,6 +60,13 @@ native-source:
 check-package: runtime-bundle
 	bash tests/check-package.sh "$(BUNDLE)"
 
+.PHONY: check-native-launch
+check-native-launch: native-runtime $(NATIVE_DIR)/native-launch-check
+	NATIVE_DIR="$(abspath $(NATIVE_DIR))" bash tests/native-launch-check.sh
+
+$(NATIVE_DIR)/native-launch-check: tests/native-launch-check.cc $(LAUNCH_HEADERS) | $(NATIVE_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -O2 $(WARNINGS) $(LDFLAGS) -pthread -o "$@" "$<"
+
 .PHONY: check-native-tools
 check-native-tools: native-desktop $(NATIVE_DIR)/desktop-tools-check
 	NATIVE_DIR="$(abspath $(NATIVE_DIR))" bash tests/native-tools.sh
@@ -64,7 +76,8 @@ native-host: $(NATIVE_DIR)/flatpak-compat-host $(NATIVE_DIR)/flatpak-compat-laun
 $(NATIVE_DIR)/flatpak-compat-gpu-probe: src/native-gpu-probe.cc | $(NATIVE_DIR)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -O2 $(WARNINGS) $(LDFLAGS) -o "$@" "$<" $(DL_LIBS)
 
-$(NATIVE_DIR)/flatpak-compat-launch: src/native-launch.cc src/native-gpu-stage.hh src/native-audio.hh src/native-process.hh | $(NATIVE_DIR)
+LAUNCH_HEADERS = src/native-gpu-stage.hh src/native-audio.hh src/native-process.hh src/native-session.hh src/native-install.hh
+$(NATIVE_DIR)/flatpak-compat-launch: src/native-launch.cc $(LAUNCH_HEADERS) | $(NATIVE_DIR)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -O2 $(WARNINGS) $(LDFLAGS) -pthread -o "$@" "$<"
 
 $(NATIVE_DIR)/flatpak-compat-host: src/native-host.cc src/native-media.hh src/native-usb-host.hh | $(NATIVE_DIR)

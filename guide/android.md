@@ -15,20 +15,32 @@ The [guest preparation helper](build.md#guest-preparation) is optional. A fresh 
 
 ## 2. Install the runtime and start the desktop
 
-Download `android-code.tar.gz` and `SHA256SUMS` from [v0.1.1](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1) or [build the ARM64 archive](build.md#arm64-for-android). For a release download, run `sha256sum -c SHA256SUMS --ignore-missing` in the download directory and check that `android-code.tar.gz` reports `OK`. Put the archive in the phone's Download directory.
+Download `android-code.tar.gz` and `SHA256SUMS` from [v0.1.2](https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2) or [build the ARM64 archive](build.md#arm64-for-android). For a release download, run `sha256sum -c SHA256SUMS --ignore-missing` in the download directory and check that `android-code.tar.gz` reports `OK`. Put the archive in the phone's Download directory.
 
-Replace the state path in both terminals with the directory you prepared. Exit the old desktop first. When upgrading, unpack the complete bundle in a fresh directory and keep the same state path so your apps, overrides and existing secrets remain available.
+Stop the old desktop first. Use the same `--state` path to keep your apps, permissions and secrets. Run these commands in Termux as the ordinary app UID. If the guest is elsewhere, add the same `--session=/absolute/path/to/rootfs` to both `doctor` and `desktop`.
 
 ```sh
 umask 077
 state="$HOME/fpc"
-bin="$HOME/.local/lib/fpc-native-0.1.1"
-mkdir -p "$bin"
-tar -xzf /sdcard/Download/android-code.tar.gz -C "$bin"
-"$bin/flatpak-compat-launch" desktop --installed --state="$state" --software-rendering
+prefix="$HOME/.local/lib/fpc"
+stage=$(mktemp -d "$HOME/fpc-install.XXXXXX")
+tar -xzf /sdcard/Download/android-code.tar.gz -C "$stage" &&
+    "$stage/flatpak-compat-launch" install --prefix="$prefix"
+launch="$prefix/current/flatpak-compat-launch"
+"$launch" doctor --state="$state"
 ```
 
-Keep this terminal running. Expect `desktop_installed_ready=1` and a nonzero UID. In Openbox, right-click the desktop and open **Flatpak Applications**. Choose a trusted app. When this works, remove `--software-rendering` for [automatic graphics selection](GPU-BACKENDS.md). The runtime may temporarily remove owner write permission on the host's own X11 loader library and normally restores it after startup. An uncatchable exit can interrupt restoration.
+Use a dedicated private prefix (0700). The installer checks the presence and ELF magic of all 13 files, stages them together and switches the relative `current` link in one rename. Repeating the command with a new build keeps the previous runtime and prints its path. To roll back, stop the desktop and run the launcher in that previous directory with the same explicit `--state`. The installer leaves your guest and application data in place.
+
+Give `doctor` the same path and feature flags as the desktop. It starts no services and creates no state. Resolve each `error` before launch. An `optional` line identifies a missing optional feature. `required_failures=0` means the static checks passed. Library compatibility, helper availability and actual GPU rendering still need a running session.
+
+```sh
+"$launch" desktop --installed --state="$state" --software-rendering
+```
+
+Keep this terminal running. Expect `desktop_installed_ready=1` and a nonzero UID. In Openbox, right-click the desktop and open **Flatpak Applications**. Once this works, omit `--software-rendering` for [automatic graphics selection](GPU-BACKENDS.md). The runtime may temporarily remove owner write permission on the host's X11 loader library and normally restores it after startup. An uncatchable exit can interrupt restoration.
+
+In a prepared chroot, local displays such as `:0.0` and `:1.2` use sockets `X0` and `X1` respectively. Start with an empty private `/work` and keep state elsewhere. After interruption, retry with the same state path. If a service is still active, let it exit. If the launcher reports unknown contents, preserve them and provide a separate empty work directory. Wait for the new launcher's `desktop_installed_ready=1` before using `--exec`. An old `desktop.active` file can survive a crash.
 
 ## 3. Inspect and stop the session
 
@@ -36,7 +48,7 @@ In a second Termux terminal, use the same state path. Use the same `--session` o
 
 ```sh
 state="$HOME/fpc"
-launch="$HOME/.local/lib/fpc-native-0.1.1/flatpak-compat-launch"
+launch="$HOME/.local/lib/fpc/current/flatpak-compat-launch"
 "$launch" --state="$state" --profile=installed --exec /usr/bin/flatpak list --user --app
 "$launch" --state="$state" --exec /usr/bin/gio mime text/plain
 ```
@@ -56,7 +68,7 @@ To stop this desktop cleanly, use Openbox's exit action or run the following in 
 | Session fails before readiness | Check the earliest service error under `$state/desktop-logs`. Verify the X11 loader, display, Linux executables and state path length. |
 | Manage overrides | Install Flatseal separately and add `--flatseal=installed`. For a separate PRoot profile source, use `--private-overrides` with its own state directory. |
 | Audio or screen sharing | Add `--audio` after configuring host PulseAudio. Enable `--linux-screencast` only with the PipeWire overlay. Add `--linux-remote-desktop` for remote input and clipboard. |
-| Secret fails with `Cannot access file descriptor` | In an outer PRoot session, upgrade to v0.1.1 and restart the desktop. The launcher maps `/dev/urandom` so the portal can generate a first secret. |
+| Secret fails with `Cannot access file descriptor` | In an outer PRoot session, upgrade to v0.1.2 and restart the desktop. The launcher maps `/dev/urandom` so the portal can generate a first secret. |
 | Prepared chroot | Use `--prepared-chroot` inside it, a local X display such as `:0` and an empty, app-owned `/work` with mode 0700. The inner backend defaults to PRoot. Explicit inner chroot needs an authorized service and `--chroot-socket=PATH`. |
 
 A secondary display is optional. The launcher does not create a phone virtual display for you. Never post raw device logs or media pairing files in public issues.

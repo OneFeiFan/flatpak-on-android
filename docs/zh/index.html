@@ -40,7 +40,7 @@
 </header>
 <main class="container">
   <section class="intro">
-    <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.1"><code>v0.1.1</code><span class="sep"></span>ARM64 预览版</a>
+    <a class="meta" href="https://github.com/OneFeiFan/flatpak-on-android/releases/tag/v0.1.2"><code>v0.1.2</code><span class="sep"></span>ARM64 正式版</a>
     <h1>让 Android 上的 <br>Linux 环境支持 <span>Flatpak</span></h1>
     <p class="lede">先用 PRoot 或 Chroot 搭建 Linux 桌面。<br>这套兼容层让 Flatpak 在命名空间受限时也能启动应用、使用桌面门户。</p>
     <div class="actions">
@@ -64,12 +64,12 @@
         </div>
         <div class="panel" role="tabpanel" tabindex="0" id="start-panel" aria-labelledby="start-tab">
           <h2>启动</h2>
-          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native-0.1.1"</span><span><b>"$bin/flatpak-compat-launch"</b> desktop --installed --state="$state"</span></code></pre>
-          <p>在 Termux 中执行前，先<a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">准备 Linux 桌面并解压 ARM64 运行包</a>。</p>
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc/current"</span><span><b>"$bin/flatpak-compat-launch"</b> desktop --installed --state="$state"</span></code></pre>
+          <p>在 Termux 中执行前，先<a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">准备 Linux 桌面并安装 ARM64 运行包</a>。</p>
         </div>
         <div class="panel" role="tabpanel" tabindex="0" id="list-panel" aria-labelledby="list-tab">
           <h2>应用列表</h2>
-          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc-native-0.1.1"</span><span><b>"$bin/flatpak-compat-launch"</b> --state="$state" --profile=installed \
+          <pre><code><span><b>state</b>="$HOME/fpc"</span><span><b>bin</b>="$HOME/.local/lib/fpc/current"</span><span><b>"$bin/flatpak-compat-launch"</b> --state="$state" --profile=installed \
   --exec /usr/bin/flatpak list --user --app</span></code></pre>
           <p>在另一个 Termux 终端中查看<a href="https://github.com/OneFeiFan/flatpak-on-android/blob/main/guide/NATIVE-DESKTOP.md">当前桌面会话</a>已安装的应用。</p>
         </div>

@@ -1,6 +1,9 @@
 #include "native-audio.hh"
+#include "native-session.hh"
+#include "native-install.hh"
 #include "native-gpu-stage.hh"
 #include <memory>
+#include <poll.h>
 #include <sys/un.h>
 namespace launch
 {
@@ -57,7 +60,7 @@ struct Options {
          bin = fs::canonical("/proc/self/exe").parent_path(), pairing, documents, gpu, chroot_socket;
     Path virgl = env("VTEST_SOCKET_NAME"), usb_bridge, host_session_bus, host_system_bus;
     string backend = "proot", display = ":0", profile, flatseal, input_backend;
-    bool audio = false, tools = false, cast = false, remote = false, prepared = false, software = false,
+    bool doctor = false, audio = false, tools = false, cast = false, remote = false, prepared = false, software = false,
          glycin = false, private_overrides = false;
     Args dns, command;
     Options(int argc, char **argv)
@@ -70,7 +73,9 @@ struct Options {
             }
             if (a == "desktop" || a == "--installed")
                 continue;
-            if (a == "--prepared-chroot")
+            if (a == "doctor" && i == 1)
+                doctor = true;
+            else if (a == "--prepared-chroot")
                 prepared = true;
             else if (a == "--audio")
                 audio = true;
@@ -142,10 +147,12 @@ struct Options {
         check(backend == "auto" || backend == "proot" || backend == "chroot", "invalid app backend");
         if (prepared) {
             session = "/";
-            display = env("DISPLAY");
-            check(display.size() > 1 && display[0] == ':' &&
-                      display.find_first_not_of("0123456789", 1) == string::npos,
-                  "prepared chroot needs local DISPLAY");
+            if (!doctor && (command.empty() || !env("DISPLAY").empty()))
+                display = local_display(env("DISPLAY"));
+            else if (!command.empty())
+                display.clear();
+            check(state.lexically_normal() != "/work" && state.lexically_normal().string().rfind("/work/", 0) != 0,
+                  "keep persistent state outside /work");
         } else if (session.empty())
             session = state / "session";
         if (source.empty())
@@ -157,8 +164,13 @@ struct Options {
         for (auto &path : {state, source, session, documents})
             check(path.is_absolute() && path.string().find_first_of("!:\n") == string::npos,
                   "invalid session path");
+        if (!chroot_socket.empty() && command.empty())
+            check(backend != "proot", "--chroot-socket requires --app-backend=chroot or auto");
         if (!chroot_socket.empty())
             check(chroot_socket.is_absolute(), "absolute chroot socket required");
+        if (backend == "chroot" && command.empty() && !doctor)
+            check(!chroot_socket.empty(), "--app-backend=chroot requires --chroot-socket=PATH");
+        check(!doctor || command.empty(), "doctor cannot run a command");
         check(profile.empty() || !command.empty(), "--profile requires --exec");
         check(!private_overrides || (!prepared && source != state), "--private-overrides requires a separate PRoot installation source");
         check(flatseal.empty() || (command.empty() && (source == state || private_overrides)),
@@ -174,6 +186,7 @@ struct Desktop {
     bool virgl_ready = false;
     Args profiles;
     bool kill_exit = false, camera = false, mic = false, media = false, accelerated = false, owner = false;
+    PreparedWork work;
     int lock = -1;
     struct Service {
         string name;
@@ -205,38 +218,11 @@ struct Desktop {
                 if (w.parent_path() == o.state && w.filename().string().rfind("d.", 0) == 0)
                     fs::remove_all(w, ec);
             } else {
-                // Only names owned by the disposable desktop, never follow
-                // the persistent profile, configuration and data symlinks.
-                for (auto name : {"config",
-                                  "permission-data",
-                                  "linux-files",
-                                  "desktop-files",
-                                  "installed",
-                                  "calculator",
-                                  "kate",
-                                  "vscode",
-                                  "chromium",
-                                  "flatseal",
-                                  "broker",
-                                  "run",
-                                  "share",
-                                  "tmp",
-                                  "x11-tmp",
-                                  "cache",
-                                  "home",
-                                  "flatpak",
-                                  "proot-tmp",
-                                  "document-copies",
-                                  "catalog",
-                                  "app-handlers",
-                                  "app-activations",
-                                  "system-bus.conf",
-                                  "session-bus.conf",
-                                  "gpu",
-                                  "qt-tmpfile-compat.so",
-                                  "glycin-compat",
-                                  "dunstrc"})
-                    fs::remove_all(w / name, ec);
+                try {
+                    work.clean();
+                } catch (const std::exception &e) {
+                    std::cerr << "Session cleanup: " << e.what() << '\n';
+                }
             }
             if (ec)
                 std::cerr << "Session cleanup: " << ec.message() << '\n';
@@ -273,8 +259,10 @@ struct Desktop {
     void paths()
     {
         logs = o.state / "desktop-logs";
-        check(executable(o.session / "usr/bin/flatpak") && executable(o.session / "usr/bin/openbox"),
-              "Use a prepared Linux desktop with Flatpak, Openbox and the GTK overlay");
+        for (auto name : {"flatpak", "openbox"}) {
+            Path path = o.session / "usr/bin" / name;
+            check(executable(path), "missing Linux desktop executable " + path.string() + "; run doctor");
+        }
         if (!o.prepared) {
             check(executable(proot), "Missing PRoot");
             if (owner) {
@@ -395,14 +383,13 @@ struct Desktop {
         fs::create_directories(o.state);
         check(fs::canonical(o.state) == o.state, "state must be a canonical path");
         lock = open((o.state / "desktop.lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0600);
-        check(lock >= 0 && !flock(lock, LOCK_EX | LOCK_NB), "desktop is already active");
+        check(lock >= 0, "cannot open desktop.lock in " + o.state.string());
+        check(!flock(lock, LOCK_EX | LOCK_NB), "desktop is already active or state does not support locking");
+        for (auto name : {"desktop.active", "desktop.pending"})
+            check(!unlink((o.state / name).c_str()) || errno == ENOENT, string("cannot remove stale ") + name);
         if (o.prepared) {
             w = "/work";
-            struct stat st {
-            };
-            check(!lstat("/work", &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid() &&
-                      (st.st_mode & 0777) == 0700 && fs::is_empty(w),
-                  "prepared chroot needs empty /work mode 0700 owned by app UID");
+            work.acquire(w, o.state);
         } else {
             string pattern = (o.state / "d.XXXXXX").string();
             check(mkdtemp(pattern.data()), "cannot create desktop workspace");
@@ -418,8 +405,7 @@ struct Desktop {
              {"desktop-config", "desktop-data/flatpak/db", "desktop-data/Trash", "linux-files", "desktop-logs"})
             fs::create_directories(o.state / dir);
         fs::create_directories(o.documents);
-        for (auto name : {"bwrap-shim", "flatpak-compat-broker", "flatpak-compat-desktop", "flatpak-compat-portal",
-                          "flatpak-compat-spawn", "flatpak-compat-host", "flatpak-compat-media", "guest-exec"}) {
+        for (const auto &name : session_tools) {
             check(executable(o.bin / name), "missing executable " + (o.bin / name).string());
             fs::copy_file(o.bin / name, w / "broker" / name);
         }
@@ -457,11 +443,7 @@ struct Desktop {
     void bus(string kind)
     {
         Path socket = w / "run" / (kind + "-bus"), conf = w / (kind + ".conf");
-        check(socket.string().find_first_of("<>&'\"") == string::npos, "invalid D-Bus address");
-        write(conf, "<busconfig><type>" + kind + "</type><listen>unix:path=" + socket.string() +
-                        "</listen><auth>EXTERNAL</auth><policy context=\"default\"><allow user=\"*\"/><allow "
-                        "send_destination=\"*\"/>"
-                        "<allow receive_sender=\"*\"/><allow own=\"*\"/></policy></busconfig>");
+        write(conf, bus_config(w, kind));
         Env libs;
         if (!o.prepared)
             libs["LD_LIBRARY_PATH"] = (fallback / "lib").string() + ":" + (o.prefix / "lib").string();
@@ -554,7 +536,7 @@ struct Desktop {
         if (o.cast)
             check(executable(o.session / "opt/fpc-pipewire/bin/fpc-x11-stream"), "missing screencast overlay");
         if (o.prepared) {
-            check(fs::is_socket("/tmp/.X11-unix/X" + o.display.substr(1)), "no X11 socket");
+            check(fs::is_socket(x_socket(o.display)), "missing local X11 socket " + x_socket(o.display).string());
             return;
         }
         auto loader = o.prefix / "libexec/termux-x11/loader.apk";
@@ -725,23 +707,155 @@ struct Desktop {
         service("spawn", "org.freedesktop.portal.Flatpak", spawnargs);
         spawn("autostart", linux_command({"/work/broker/flatpak-compat-desktop", "session-autostart"}), {}, false);
     }
+    int diagnose()
+    {
+        int failures = 0;
+        auto report = [&](bool ok, const string &message, bool required = true) {
+            if (!ok && required)
+                ++failures;
+            std::cout << (ok ? "ok " : required ? "error " : "optional ") << message << '\n';
+        };
+        auto test = [&](auto fn) {
+            try { fn(); } catch (const std::exception &e) { report(false, e.what()); }
+        };
+        std::cout << "uid=" << getuid() << " outer=" << (o.prepared ? "chroot" : "proot")
+                  << " inner=" << o.backend << " state=" << o.state.string() << "\n";
+        test([&] {
+            Path parent = o.state;
+            while (!fs::exists(parent) && parent != parent.root_path())
+                parent = parent.parent_path();
+            report(fs::weakly_canonical(o.state) == o.state && fs::is_directory(parent) &&
+                       !access(parent.c_str(), W_OK | X_OK), "canonical writable state or parent " + parent.string());
+            auto socket = (o.prepared ? Path("/work") : o.state / "d.XXXXXX") / "run/pulse/native";
+            report(socket.string().size() < sizeof(sockaddr_un::sun_path), "Unix socket path length");
+            if (fs::exists(o.state / "desktop.lock")) {
+                lock = open((o.state / "desktop.lock").c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+                report(lock >= 0 && !flock(lock, LOCK_SH | LOCK_NB), "desktop state available for startup");
+            }
+        });
+        for (const auto &file : runtime_files())
+            report(executable(o.bin / file), "runtime " + (o.bin / file).string(),
+                   std::find(session_tools.begin(), session_tools.end(), file) != session_tools.end() ||
+                       (file == "glycin-compat.so" && o.glycin));
+        for (auto file : {"usr/bin/env", "usr/bin/flatpak", "usr/bin/openbox", "usr/bin/gio",
+                          "usr/bin/gdbus", "usr/bin/dunst", "usr/libexec/xdg-permission-store",
+                          "usr/bin/xdg-dbus-proxy"})
+            report(executable(o.session / file), "Linux desktop " + (o.session / file).string());
+        test([&] { report(true, "host D-Bus " + program("dbus-daemon").string()); });
+        if (o.prepared) {
+            test([&] { work.acquire("/work", o.state, true); report(true, "prepared /work"); });
+            test([&] {
+                auto socket = x_socket(env("DISPLAY"));
+                report(fs::is_socket(socket), "local X11 socket " + socket.string());
+            });
+        } else {
+            report(fs::is_regular_file(o.prefix / "libexec/termux-x11/loader.apk"), "Termux:X11 loader.apk");
+            report(executable("/system/bin/app_process"), "Android app_process");
+            report(fs::is_directory(o.source), "profile source " + o.source.string(), o.source != o.state);
+        }
+        bool helper = !o.chroot_socket.empty() && fs::is_socket(o.chroot_socket);
+        bool kgsl = !o.software && o.backend != "chroot" && !access("/dev/kgsl-3d0", R_OK | W_OK) &&
+                    !access("/dev/dma_heap/system", R_OK) && fs::is_regular_file(o.gpu) && !access(o.gpu.c_str(), R_OK);
+        if (!o.prepared || o.backend == "proot" || (o.backend == "auto" && (!helper || kgsl)))
+            report(executable(proot), "PRoot " + proot.string());
+        if (o.backend != "proot")
+            report(helper, "chroot helper socket (--chroot-socket)", o.backend == "chroot");
+        Path audio = executable(o.prefix / "bin/pulseaudio") ? o.prefix : fallback;
+        report(executable(audio / "bin/pulseaudio") && executable(audio / "bin/pactl"), "PulseAudio tools", o.audio);
+        report(executable(o.session / "opt/fpc-pipewire/bin/fpc-x11-stream"), "PipeWire overlay", o.cast);
+        report(executable(o.session / "usr/libexec/xdg-desktop-portal-gtk"), "GTK print backend", o.tools);
+        if (!o.pairing.empty()) {
+            struct stat st {};
+            report(!lstat(o.pairing.c_str(), &st) && S_ISREG(st.st_mode) && st.st_uid == getuid() &&
+                       !(st.st_mode & 077) && st.st_size > 0 && st.st_size < 128, "private media pairing file");
+        }
+        if (!o.software) {
+            report(kgsl, "KGSL devices and bundle " + o.gpu.string() + " (runtime probe still required)", false);
+            report(!o.virgl.empty() && fs::is_socket(o.virgl) && !fs::is_symlink(o.virgl),
+                   "VirGL socket (runtime probe still required)", false);
+        }
+        std::cout << "required_failures=" << failures << '\n';
+        return failures ? 1 : 0;
+    }
+    int handoff()
+    {
+        Args request = {"/work/broker/flatpak-compat-desktop", "handoff-open"};
+        append(request, o.command);
+        auto cmd = linux_command(request, o.profile, false);
+        auto output = logs / "open.log";
+        int fd[2];
+        check(!pipe2(fd, O_CLOEXEC), "cannot create opener status pipe");
+        Process tracer;
+        try {
+            tracer.start(cmd, {}, {}, output, fd[1], false);
+        } catch (...) {
+            close(fd[0]);
+            close(fd[1]);
+            throw;
+        }
+        close(fd[1]);
+        pollfd reply{fd[0], POLLIN, 0};
+        string response;
+        while (!stopped && response.size() < 64) {
+            int rc = poll(&reply, 1, 250);
+            if (rc < 0 && errno != EINTR)
+                break;
+            if (!rc && !tracer.running())
+                break;
+            if (rc <= 0)
+                continue;
+            char buf[64];
+            auto n = ::read(fd[0], buf, sizeof buf);
+            if (n <= 0)
+                break;
+            response.append(buf, n);
+            if (response.find('\n') != string::npos)
+                break;
+        }
+        close(fd[0]);
+        int code = -1;
+        check(sscanf(response.c_str(), "open-status=%d", &code) == 1 && code >= 0 && code <= 255,
+              "no opener response; check " + output.string());
+        // On a successful handoff the tracer belongs to the opened app.
+        // Neither the caller's terminal nor its output pipe stays attached.
+        if (!code)
+            tracer.pid = -1;
+        else
+            std::cerr << "Opener failed (" << code << "); see " << output.string() << '\n';
+        return code;
+    }
     int enter()
     {
+        lock = open((o.state / "desktop.lock").c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+        check(lock >= 0 && flock(lock, LOCK_SH | LOCK_NB) < 0 && errno == EWOULDBLOCK,
+              "no running desktop for this state");
         std::ifstream file(o.state / "desktop.active");
         int pid;
         string name;
         check(bool(file >> pid >> name) && pid > 1 && kill(pid, 0) == 0 && name.find('/') == string::npos &&
-                  name.find("d.") == 0,
-              "no desktop");
+                  name.find("d.") == 0 && o.prepared == (name == "d.chroot"),
+              "desktop is not ready or the outer backend does not match");
+        string display;
+        if (file >> display) {
+            display = local_display(display);
+            auto screen = [](const string &s) { return s.find('.') == string::npos ? s + ".0" : s; };
+            check(o.display.empty() || screen(display) == screen(o.display), "DISPLAY does not match the running desktop");
+            o.display = display;
+        } else if (o.display.empty())
+            o.display = local_display(env("DISPLAY"));
         w = o.prepared ? Path("/work") : o.state / name;
         check(fs::is_socket(w / "run/session-bus"), "no session bus");
         paths();
         if (fs::is_socket(w / "run/pulse/native"))
             pulse.guest = "unix:/work/run/pulse/native";
+        if (!o.prepared && opener(o.command))
+            return handoff();
         return run(linux_command(o.command, o.profile), {}, {}, 0);
     }
     int main()
     {
+        if (o.doctor)
+            return diagnose();
         if (!o.command.empty())
             return enter();
         setup();
@@ -752,7 +866,8 @@ struct Desktop {
         catalog();
         services();
         write(o.state / "desktop.pending",
-              std::to_string(getpid()) + " " + (o.prepared ? "d.chroot" : w.filename().string()) + "\n");
+              std::to_string(getpid()) + " " + (o.prepared ? "d.chroot" : w.filename().string()) +
+                  " " + o.display + "\n");
         fs::rename(o.state / "desktop.pending", o.state / "desktop.active");
         log("desktop_installed_ready=1 uid=" + std::to_string(getuid()) + " work=" + w.string());
         while (!stopped) {
@@ -774,7 +889,9 @@ int main(int argc, char **argv)
 try {
     using namespace launch;
     if (argc == 2 && string(argv[1]) == "--help") {
-        log("flatpak-compat-launch [--prepared-chroot] desktop --installed --state=DIR [--session=ROOT] "
+        log("flatpak-compat-launch install --prefix=DIR\n"
+            "flatpak-compat-launch doctor [desktop options]\n"
+            "flatpak-compat-launch [--prepared-chroot] desktop --installed --state=DIR [--session=ROOT] "
             "[--profiles-from=DIR [--private-overrides]]\n"
             "  [--audio] [--linux-portal-tools] [--linux-screencast] [--linux-remote-desktop] "
             "[--android-media=FILE] [--flatseal=PROFILE] [--input-capture-backend=NAME]\n"
@@ -786,6 +903,10 @@ try {
         return 0;
     }
     umask(077);
+    if (argc > 1 && string(argv[1]) == "install") {
+        check(argc == 3 && string(argv[2]).find("--prefix=") == 0, "usage: install --prefix=/private/dir");
+        return install(fs::canonical("/proc/self/exe").parent_path(), string(argv[2]).substr(9));
+    }
     for (int s : {SIGTERM, SIGINT, SIGHUP})
         signal(s, [](int signal) { stopped = signal; });
     signal(SIGPIPE, SIG_IGN);

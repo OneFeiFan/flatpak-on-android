@@ -666,7 +666,19 @@ try {
     check(!a.empty(), "Expected desktop subcommand");
     string action = a[0];
     a.erase(a.begin());
-    if (action == "prepare" && a.size() > 1)
+    if (action == "handoff-open" && !a.empty() && fs::path(a.front()).is_absolute()) {
+        // Report the opener's own exit code. PRoot can keep tracing its
+        // descendants long after GIO has finished dispatching the request.
+        auto av = raw(a);
+        int rc = 0;
+        GError *err = nullptr;
+        if (!g_spawn_sync(nullptr, av.data(), nullptr, G_SPAWN_STDOUT_TO_DEV_NULL,
+                          nullptr, nullptr, nullptr, nullptr, &rc, &err))
+            success(err);
+        int code = WIFEXITED(rc) ? WEXITSTATUS(rc) : 128 + WTERMSIG(rc);
+        g_print("open-status=%d\n", code);
+        return code;
+    } else if (action == "prepare" && a.size() > 1)
         prepare(a[0], Args(a.begin() + 1, a.end()));
     else if (action == "refresh")
         refresh();

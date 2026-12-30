@@ -60,6 +60,7 @@ src/native-gpu-probe.cc
 src/native-gpu-stage.hh
 src/native-gpu.hh
 src/native-host.cc
+src/native-install.hh
 src/native-launch.cc
 src/native-media.hh
 src/native-notifications.hh
@@ -73,6 +74,7 @@ src/native-portal.cc
 src/native-process.hh
 src/native-rootfs.cc
 src/native-rootfs.hh
+src/native-session.hh
 src/native-spawn.cc
 src/native-usb-host.hh
 src/native-wire.cc
@@ -82,6 +84,7 @@ tests/android-glibc-probe.c
 tests/android-gpu-probe.c
 tests/android-io-probe.c
 tests/check-docs.py
+tests/check-kgsl-process.sh
 tests/check-package.sh
 tests/desktop-file-check.cc
 tests/desktop-portal-probe.c
@@ -96,6 +99,8 @@ tests/native-gpu-check.sh
 tests/native-host-portals-check.cc
 tests/native-host-portals-check.sh
 tests/native-host-portals-identity.cc
+tests/native-launch-check.cc
+tests/native-launch-check.sh
 tests/native-media.sh
 tests/native-peer.cc
 tests/native-policy-check.cc
